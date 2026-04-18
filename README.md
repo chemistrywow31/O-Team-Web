@@ -207,8 +207,8 @@ Data Extraction → Transformation → Validation → Report Generation
 #### Installation
 
 ```bash
-git clone https://github.com/anthropics/o-team.git
-cd o-team
+git clone https://github.com/chemistrywow31/O-Team-Web.git
+cd O-Team-Web
 npm install
 ```
 
@@ -547,8 +547,8 @@ O-Team **消費**這些團隊資料夾，讓你可以：
 #### 安裝
 
 ```bash
-git clone https://github.com/anthropics/o-team.git
-cd o-team
+git clone https://github.com/chemistrywow31/O-Team-Web.git
+cd O-Team-Web
 npm install
 ```
 
