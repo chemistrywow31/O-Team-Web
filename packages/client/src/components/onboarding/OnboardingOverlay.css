@@ -1,0 +1,116 @@
+.onboarding-overlay__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.onboarding-overlay__modal {
+  max-width: 520px;
+  width: 90%;
+  padding: 32px;
+  background: var(--color-bg, #1a1a2e);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.onboarding-overlay__title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 16px;
+  color: var(--color-text, #fff);
+  font-family: var(--font-heading, sans-serif);
+}
+
+.onboarding-overlay__body {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary, #ccc);
+  margin-bottom: 24px;
+}
+
+.onboarding-overlay__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.onboarding-overlay__primary-btn {
+  background: var(--color-accent, #c8ff00);
+  color: #000;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-size: 0.9375rem;
+  transition: opacity 0.15s;
+}
+
+.onboarding-overlay__primary-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.onboarding-overlay__primary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.onboarding-overlay__skip-btn {
+  background: transparent;
+  color: var(--color-text-secondary, #ccc);
+  border: 1px solid currentColor;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.onboarding-overlay__skip-btn:hover {
+  opacity: 0.8;
+}
+
+.onboarding-overlay__steps {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.onboarding-overlay__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-secondary, #555);
+  border: none;
+  padding: 0;
+  cursor: default;
+  transition: background 0.2s;
+}
+
+.onboarding-overlay__dot--active {
+  background: var(--color-accent, #c8ff00);
+}
+
+/* Loading spinner in button */
+.onboarding-overlay__spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-top-color: #000;
+  border-radius: 50%;
+  animation: onboarding-spin 0.6s linear infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+@keyframes onboarding-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

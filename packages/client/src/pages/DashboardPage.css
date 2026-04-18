@@ -1,0 +1,116 @@
+.dashboard-page {
+  padding: 24px;
+  overflow-y: auto;
+  height: 100%;
+  background: var(--color-asphalt, #111);
+  box-sizing: border-box;
+}
+
+.dashboard-page__title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text, #e0e0e0);
+  margin: 0 0 24px 0;
+  letter-spacing: -0.3px;
+}
+
+.dashboard-page__section {
+  margin-bottom: 32px;
+}
+
+.dashboard-page__section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.dashboard-page__section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary, #888);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin: 0;
+}
+
+.dashboard-page__section-count {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--color-acid, #c8ff00);
+  background: rgba(200, 255, 0, 0.1);
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.dashboard-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.dashboard-page__empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--color-text-secondary, #888);
+  font-size: 14px;
+  border: 1px dashed var(--color-rust);
+  border-radius: 8px;
+}
+
+.dashboard-page__empty-hint {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: 6px;
+}
+
+.dashboard-page__loading {
+  padding: 24px;
+  color: var(--color-text-secondary, #888);
+  font-size: 14px;
+}
+
+.dashboard-page__history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dashboard-page__history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, background 0.15s;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.dashboard-page__history-item:hover {
+  border-color: var(--color-text-secondary);
+  background: var(--color-rust);
+}
+
+.dashboard-page__history-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text, #e0e0e0);
+}
+
+.dashboard-page__history-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+}

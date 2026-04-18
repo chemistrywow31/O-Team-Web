@@ -1,0 +1,28 @@
+.page {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-asphalt);
+}
+
+.listColumn {
+  width: 340px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.fullWidth {
+  width: 100%;
+  overflow: hidden;
+}
+
+.detailColumn {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}

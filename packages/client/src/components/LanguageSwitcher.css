@@ -1,0 +1,31 @@
+.language-switcher {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-top: auto;
+  margin-bottom: 16px;
+}
+
+.language-switcher__btn {
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  transition: background 0.15s;
+}
+
+.language-switcher__btn:hover {
+  background: var(--color-rust);
+}
+
+.language-switcher__btn--active {
+  color: var(--color-acid);
+  background: var(--color-rust);
+  font-weight: 700;
+}

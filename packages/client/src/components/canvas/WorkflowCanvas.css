@@ -1,0 +1,26 @@
+.workflow-canvas {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  outline: none;
+}
+
+.workflow-canvas .react-flow__controls {
+  bottom: 12px;
+  left: 12px;
+}
+
+.workflow-canvas .react-flow__controls button {
+  background: var(--color-concrete);
+  color: var(--color-text);
+  border: 1px solid var(--color-rust);
+  border-bottom: none;
+}
+
+.workflow-canvas .react-flow__controls button:last-child {
+  border-bottom: 1px solid var(--color-rust);
+}
+
+.workflow-canvas .react-flow__controls button:hover {
+  background: var(--color-rust);
+}

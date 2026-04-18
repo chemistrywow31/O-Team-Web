@@ -1,0 +1,4 @@
+/* AgentEdge uses inline styles for dynamic colors; this file provides transition */
+.react-flow__edge-interaction {
+  cursor: default;
+}

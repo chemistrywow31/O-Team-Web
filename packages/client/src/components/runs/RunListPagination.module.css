@@ -1,0 +1,37 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+
+.button {
+  background: var(--color-concrete);
+  color: var(--color-success);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-family: var(--font-body, sans-serif);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-rust);
+  border-color: var(--color-success);
+}
+
+.button:disabled {
+  color: var(--color-text-secondary);
+  border-color: var(--color-rust);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.indicator {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}

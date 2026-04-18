@@ -1,0 +1,146 @@
+.floating-preview {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-asphalt, #0f0f23);
+  border: 1px solid var(--color-rust, #4a3728);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+/* ── Title bar ── */
+.floating-preview__titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: var(--color-concrete, #1a1a2e);
+  border-bottom: 1px solid var(--color-rust, #4a3728);
+  cursor: grab;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.floating-preview__titlebar:active {
+  cursor: grabbing;
+}
+
+.floating-preview__filename {
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 12px;
+  color: var(--color-text, #e0e0e0);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.floating-preview__close {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary, #888);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  transition: color 0.15s, background 0.15s;
+}
+
+.floating-preview__close:hover {
+  color: var(--color-text, #e0e0e0);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Content area ── */
+.floating-preview__content {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+/* ── Resize handles ── */
+/* Edge handles: 6px thick invisible hit area */
+.floating-preview__handle {
+  position: absolute;
+  z-index: 1;
+}
+
+/* North */
+.floating-preview__handle--n {
+  top: -3px;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+/* South */
+.floating-preview__handle--s {
+  bottom: -3px;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+/* East */
+.floating-preview__handle--e {
+  right: -3px;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+/* West */
+.floating-preview__handle--w {
+  left: -3px;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+/* Corner handles: 12x12 squares */
+.floating-preview__handle--nw {
+  top: -4px;
+  left: -4px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+
+.floating-preview__handle--ne {
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+
+.floating-preview__handle--sw {
+  bottom: -4px;
+  left: -4px;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+}
+
+.floating-preview__handle--se {
+  bottom: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-preview__close {
+    transition: none;
+  }
+}

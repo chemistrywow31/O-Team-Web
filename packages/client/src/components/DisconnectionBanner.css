@@ -1,0 +1,53 @@
+.disconnection-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-error, #FF2D78);
+  color: var(--color-text, #E0E0E0);
+  font-family: var(--font-body, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 9999;
+  animation: disconnection-banner--slide-down 0.3s ease-out;
+}
+
+.disconnection-banner__text {
+  text-align: center;
+}
+
+.disconnection-banner--stale {
+  background-color: var(--color-warning, #F5A623);
+  color: var(--color-text-dark, #1A1A1A);
+}
+
+.disconnection-banner__refresh-btn {
+  margin-left: 12px;
+  padding: 4px 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.disconnection-banner__refresh-btn:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+@keyframes disconnection-banner--slide-down {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,115 @@
+/* Graffiti Design System */
+:root {
+  /* Colors */
+  --color-asphalt: #0D0D0D;
+  --color-concrete: #1A1A1A;
+  --color-rust: #2E2E2E;
+  --color-acid: #C8FF00;
+  --color-magenta: #FF2D78;
+  --color-cyan: #00E5FF;
+  --color-orange: #FF6B00;
+  --color-text: #E0E0E0;
+  --color-text-secondary: #888888;
+
+  /* Typography */
+  --font-heading: 'Bebas Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+
+  /* Semantic colors */
+  --color-bg: var(--color-asphalt);
+  --color-surface: var(--color-concrete);
+  --color-border: var(--color-rust);
+  --color-primary: var(--color-acid);
+  --color-error: var(--color-magenta);
+  --color-success: var(--color-cyan);
+  --color-warning: var(--color-orange);
+  --color-info: var(--color-cyan);
+
+  /* NodeState semantic tokens */
+  --color-state-running: var(--color-acid);
+  --color-state-checking: var(--color-orange);
+  --color-state-paused: var(--color-magenta);
+  --color-state-complete: var(--color-cyan);
+  --color-state-error: var(--color-magenta);
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+}
+
+/* Reset */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dark scrollbar */
+* {
+  scrollbar-color: var(--color-rust) var(--color-asphalt);
+  scrollbar-width: thin;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--color-asphalt); }
+::-webkit-scrollbar-thumb { background: var(--color-rust); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-secondary); }
+
+/* Focus indicators */
+:focus-visible {
+  outline: 2px solid var(--color-acid);
+  outline-offset: 2px;
+}
+
+/* Remove default outline for non-keyboard focus */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Accessibility: disable all animations when user prefers */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Layout */
+.app-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+.app-main {
+  flex: 1;
+  margin-left: 64px;
+  overflow: auto;
+  padding: 24px;
+}
+
+/* Canvas page needs full-bleed layout (no padding) */
+.app-main:has(.canvas-page) {
+  padding: 0;
+  overflow: hidden;
+}

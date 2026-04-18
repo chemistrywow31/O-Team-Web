@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# Runtime data
+data/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+
+# Playwright MCP runtime artifacts (screenshots, console logs, page snapshots)
+.playwright-mcp/
+
+# Ad-hoc verification screenshots at repo root
+/*.png

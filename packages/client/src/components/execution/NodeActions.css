@@ -1,0 +1,91 @@
+.node-actions {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--color-rust);
+}
+
+.node-actions__btn {
+  padding: 6px 16px;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: 4px;
+  font-family: var(--font-body, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.node-actions__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.node-actions__btn--approve {
+  background: var(--color-acid, #c8ff00);
+  color: var(--color-asphalt, #0d0d0d);
+  border-color: var(--color-acid, #c8ff00);
+}
+
+.node-actions__btn--approve:hover:not(:disabled) {
+  background: #d8ff33;
+}
+
+.node-actions__btn--rerun {
+  background: transparent;
+  color: var(--color-text, #e0e0e0);
+  border-color: var(--color-text-secondary);
+}
+
+.node-actions__btn--rerun:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-acid, #c8ff00);
+  color: var(--color-acid, #c8ff00);
+}
+
+.node-actions__btn--edit-output {
+  background: transparent;
+  color: var(--color-text, #e0e0e0);
+  border-color: var(--color-text-secondary);
+}
+
+.node-actions__btn--edit-output:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-acid, #c8ff00);
+  color: var(--color-acid, #c8ff00);
+}
+
+.node-actions__btn--skip {
+  background: transparent;
+  color: var(--color-text-secondary, #888);
+  border-color: var(--color-text-secondary, #888);
+}
+
+.node-actions__btn--skip:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--color-text, #e0e0e0);
+  color: var(--color-text, #e0e0e0);
+}
+
+.node-actions__btn--resume {
+  background: transparent;
+  border: 1px solid var(--color-acid);
+  color: var(--color-acid);
+}
+
+.node-actions__btn--resume:hover:not(:disabled) {
+  background: rgba(200, 255, 0, 0.1);
+}
+
+.node-actions__btn--view-prompt {
+  background: transparent;
+  color: var(--color-text-secondary, #888);
+  border-color: var(--color-text-secondary, #888);
+  margin-left: auto;
+}
+
+.node-actions__btn--view-prompt:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--color-text, #e0e0e0);
+  color: var(--color-text, #e0e0e0);
+}

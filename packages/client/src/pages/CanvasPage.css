@@ -1,0 +1,15 @@
+.canvas-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.canvas-page__body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}

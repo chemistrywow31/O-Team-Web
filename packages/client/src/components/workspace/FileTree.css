@@ -1,0 +1,51 @@
+.file-tree {
+  overflow-y: auto;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  color: var(--color-text, #e0e0e0);
+  background: var(--color-concrete, #1a1a2e);
+  padding: 4px 0;
+  user-select: none;
+}
+
+.file-tree__node {
+  cursor: pointer;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-tree__node:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.file-tree__node--selected {
+  background: rgba(185, 255, 0, 0.15);
+  border-left: 2px solid var(--color-acid, #b9ff00);
+}
+
+.file-tree__node--directory {
+  font-weight: 500;
+}
+
+.file-tree__icon {
+  width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--color-text-secondary, #888);
+}
+
+.file-tree__node--directory .file-tree__icon {
+  color: var(--color-acid, #b9ff00);
+}
+
+.file-tree__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

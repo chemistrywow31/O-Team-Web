@@ -1,0 +1,271 @@
+/* Right-side fixed panel for execution chat + preview */
+.execution-panel-right {
+  height: 100%;
+  flex-shrink: 0;
+  background: var(--color-asphalt, #0d0d0d);
+  border-left: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Left-edge resize handle */
+.execution-panel-right__resize-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: ew-resize;
+  background: transparent;
+  z-index: 10;
+  transition: background 0.15s;
+}
+
+.execution-panel-right__resize-handle:hover,
+.execution-panel-right__resize-handle--active {
+  background: var(--color-acid, #c8ff00);
+  opacity: 0.5;
+}
+
+.execution-panel-right__resize-handle:focus-visible {
+  outline: 2px solid var(--color-acid, #c8ff00);
+  outline-offset: -2px;
+}
+
+.execution-panel-right__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-rust);
+  padding: 0 4px 0 0;
+  flex-shrink: 0;
+  background: var(--color-concrete);
+}
+
+.execution-panel-right__header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  padding-left: 10px;
+}
+
+.execution-panel-right__header-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Running indicator dot */
+.execution-panel-right__running-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-acid, #c8ff00);
+  flex-shrink: 0;
+  animation: running-pulse 1s ease-in-out infinite;
+}
+
+@keyframes running-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 4px var(--color-acid, #c8ff00); }
+  50% { opacity: 0.4; box-shadow: 0 0 8px var(--color-acid, #c8ff00); }
+}
+
+.execution-panel-right__tabs {
+  display: flex;
+  flex-direction: row;
+}
+
+.execution-panel-right__tab {
+  padding: 8px 12px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-family: var(--font-body, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.execution-panel-right__tab:hover:not(:disabled) {
+  color: var(--color-text, #e0e0e0);
+}
+
+.execution-panel-right__tab--active {
+  color: var(--color-acid, #c8ff00);
+  border-bottom-color: var(--color-acid, #c8ff00);
+}
+
+.execution-panel-right__tab--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  position: relative;
+}
+
+/* CSS-only tooltip for disabled Preview tab */
+.execution-panel-right__tab--disabled[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--color-rust);
+  color: var(--color-text);
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--color-text-secondary);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 200;
+}
+
+.execution-panel-right__tab--disabled[data-tooltip]:hover::after {
+  opacity: 1;
+}
+
+/* Pulse animation when Preview tab first becomes enabled */
+@keyframes preview-tab-enable-pulse {
+  0%   { border-bottom-color: transparent; }
+  30%  { border-bottom-color: var(--color-acid, #c8ff00); box-shadow: 0 2px 8px var(--color-acid, #c8ff00); }
+  100% { border-bottom-color: transparent; box-shadow: none; }
+}
+
+.execution-panel-right__tab--just-enabled {
+  animation: preview-tab-enable-pulse 0.5s ease-out forwards;
+}
+
+.execution-panel-right__node-label {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.execution-panel-right__total-cost {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--color-acid, #c8ff00);
+  background: rgba(200, 255, 0, 0.1);
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+  margin-left: 8px;
+}
+
+.execution-panel-right__close-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 4px;
+  transition: all 0.15s;
+  line-height: 1;
+}
+
+.execution-panel-right__close-btn:hover {
+  color: var(--color-text);
+  background: var(--color-rust);
+}
+
+/* Activity monitor section */
+.execution-panel-right__monitor {
+  flex-shrink: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Vertical split handle between monitor and content */
+.execution-panel-right__split-handle {
+  flex-shrink: 0;
+  height: 5px;
+  cursor: ns-resize;
+  background: transparent;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.execution-panel-right__split-handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-text-secondary);
+  opacity: 0.3;
+  transition: opacity 0.15s;
+}
+
+.execution-panel-right__split-handle:hover::after,
+.execution-panel-right__split-handle--active::after {
+  opacity: 0.8;
+  background: var(--color-acid, #c8ff00);
+}
+
+.execution-panel-right__split-handle:hover,
+.execution-panel-right__split-handle--active {
+  background: rgba(200, 255, 0, 0.1);
+}
+
+.execution-panel-right__split-handle:focus-visible {
+  outline: 2px solid var(--color-acid, #c8ff00);
+  outline-offset: -2px;
+}
+
+.execution-panel-right__content {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Floating toggle button (shown when panel is closed) */
+.chat-toggle-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 150;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--color-acid, #c8ff00);
+  background: var(--color-asphalt, #0d0d0d);
+  color: var(--color-acid, #c8ff00);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s ease;
+}
+
+.chat-toggle-btn:hover {
+  background: var(--color-concrete);
+  transform: scale(1.1);
+}
+
+.chat-toggle-btn__badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-warning);
+  border: 2px solid var(--color-asphalt, #0d0d0d);
+}

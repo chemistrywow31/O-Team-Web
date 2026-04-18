@@ -1,0 +1,66 @@
+.canvas-empty-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+  z-index: 4;
+  text-align: center;
+  user-select: none;
+}
+
+.canvas-empty-state__arrow {
+  font-size: 48px;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  animation: canvas-empty-state-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes canvas-empty-state-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.canvas-empty-state__hint {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.canvas-empty-state__divider {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  opacity: 0.5;
+}
+
+.canvas-empty-state__load-btn {
+  pointer-events: auto;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-acid);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 0.15s ease;
+}
+
+.canvas-empty-state__load-btn:hover {
+  opacity: 0.75;
+}
+
+.canvas-empty-state__load-btn:focus-visible {
+  outline: 1px solid var(--color-acid);
+  outline-offset: 3px;
+  border-radius: 2px;
+}

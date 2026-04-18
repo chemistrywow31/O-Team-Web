@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest", "--user-data-dir", "/Users/wow/.playwright-mcp-profile"]
+    }
+  }
+}

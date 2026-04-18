@@ -1,0 +1,282 @@
+.config-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 320px;
+  background: var(--color-asphalt);
+  border-left: 1px solid var(--color-rust);
+  z-index: 10;
+  transform: translateX(100%);
+  transition: transform 320ms ease-out;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.config-panel--open {
+  transform: translateX(0);
+}
+
+.config-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-rust);
+  flex-shrink: 0;
+}
+
+.config-panel__title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  color: var(--color-text);
+  text-transform: uppercase;
+}
+
+.config-panel__close {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 20px;
+  padding: 4px;
+  line-height: 1;
+  transition: color 0.15s;
+}
+
+.config-panel__close:hover {
+  color: var(--color-text);
+}
+
+.config-panel__body {
+  padding: 16px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.config-panel__field {
+  margin-bottom: 16px;
+}
+
+.config-panel__label {
+  display: block;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.config-panel__input {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 4px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+}
+
+.config-panel__input:focus {
+  border-color: var(--color-acid);
+}
+
+.config-panel__input--mono {
+  font-family: var(--font-mono);
+}
+
+.config-panel__input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.config-panel__textarea {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 4px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  resize: vertical;
+  min-height: 120px;
+  max-height: 300px;
+  line-height: 1.5;
+  overflow-y: auto;
+}
+
+.config-panel__textarea:focus {
+  border-color: var(--color-acid);
+}
+
+.config-panel__textarea::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.config-panel__helper {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+  display: block;
+}
+
+.config-panel__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.config-panel__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.config-panel__col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Toggle switch */
+.config-panel__switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.config-panel__switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.config-panel__switch-track {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: var(--color-rust);
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+
+.config-panel__switch-track::before {
+  content: "";
+  position: absolute;
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background: var(--color-text-secondary);
+  border-radius: 50%;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.config-panel__switch input:checked + .config-panel__switch-track {
+  background: var(--color-acid);
+}
+
+.config-panel__switch input:checked + .config-panel__switch-track::before {
+  transform: translateX(16px);
+  background: var(--color-asphalt);
+}
+
+.config-panel__advanced-toggle {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s;
+}
+
+.config-panel__advanced-toggle:hover {
+  color: var(--color-text);
+}
+
+.config-panel__advanced-arrow {
+  font-size: 10px;
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.config-panel__advanced-arrow--open {
+  transform: rotate(90deg);
+}
+
+/* Collapsible advanced section */
+.config-panel__advanced-section {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease-out;
+}
+
+.config-panel__advanced-section--open {
+  max-height: 1200px;
+  transition: max-height 0.35s ease-in;
+}
+
+.config-panel__preview {
+  margin-top: 8px;
+  max-height: 480px;
+  border: 1px solid var(--color-rust);
+  border-radius: 4px;
+  overflow-y: auto;
+  background: var(--color-surface);
+}
+
+.config-panel__preview-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.config-panel__generate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: var(--font-mono, monospace);
+  color: var(--color-acid, #c8ff00);
+  background: transparent;
+  border: 1px solid var(--color-acid, #c8ff00);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.config-panel__generate-btn:hover:not(:disabled) {
+  background: rgba(200, 255, 0, 0.1);
+}
+
+.config-panel__generate-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-panel {
+    transition: none;
+  }
+}

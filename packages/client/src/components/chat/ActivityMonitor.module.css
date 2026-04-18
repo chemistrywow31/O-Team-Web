@@ -1,0 +1,175 @@
+.monitor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #0e0e24;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-acid, #c8ff00);
+  animation: pulse-anim 1s ease-in-out infinite;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px var(--color-acid, #c8ff00);
+}
+
+.statusDotIdle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-text-secondary, #666);
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.label {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--color-acid, #c8ff00);
+  font-weight: 700;
+}
+
+/* Agent cards */
+.agentList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agentCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #161636;
+  border: 1px solid #2e2e5e;
+  border-radius: 8px;
+  border-left: 3px solid var(--color-acid, #c8ff00);
+}
+
+.agentHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agentIcon {
+  font-size: 1rem;
+}
+
+.agentName {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.agentDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 26px;
+}
+
+.agentDescription {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  line-height: 1.3;
+}
+
+.agentTool {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.agentTokens {
+  font-size: 0.6875rem;
+  color: var(--color-text-secondary);
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Direct tool rows with detail info */
+.toolList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.toolRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  background: #161636;
+  border: 1px solid #2e2e5e;
+  border-radius: 6px;
+  border-left: 2px solid var(--color-acid, #c8ff00);
+}
+
+.toolChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+.toolIcon {
+  font-size: 0.875rem;
+}
+
+.toolName {
+  color: var(--color-text);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.toolDetail {
+  font-size: 0.6875rem;
+  color: var(--color-text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  padding-left: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-acid, #c8ff00);
+  animation: pulse-anim 1.2s ease-in-out infinite;
+  box-shadow: 0 0 4px var(--color-acid, #c8ff00);
+}
+
+.idle {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  opacity: 0.6;
+  padding: 4px 0;
+}
+
+@keyframes pulse-anim {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.6); }
+}

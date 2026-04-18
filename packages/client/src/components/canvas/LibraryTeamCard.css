@@ -1,0 +1,63 @@
+.library-card {
+  background: var(--color-rust);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: grab;
+  margin-bottom: 4px;
+  transition: border-color 0.15s ease;
+}
+
+.library-card:hover {
+  border-color: var(--color-acid);
+}
+
+.library-card:active {
+  cursor: grabbing;
+}
+
+.library-card__name {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.library-card__meta {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  align-items: center;
+}
+
+.library-card__source {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.library-card__source--zip {
+  background: var(--color-cyan);
+  color: #000;
+}
+
+.library-card__source--git {
+  background: var(--color-magenta);
+  color: #fff;
+}
+
+.library-card__source--local {
+  background: var(--color-orange);
+  color: #fff;
+}
+
+.library-card__agents {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}

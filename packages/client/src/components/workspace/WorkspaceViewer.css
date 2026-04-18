@@ -1,0 +1,56 @@
+.workspace-viewer {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+.workspace-viewer__tree {
+  width: 240px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface);
+}
+
+.workspace-viewer__preview {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--color-asphalt, #0f0f23);
+}
+
+.workspace-viewer__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-text-secondary, #888);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  font-style: italic;
+  padding: 16px;
+  text-align: center;
+}
+
+.workspace-viewer__error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-error, #ff4444);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  padding: 16px;
+  text-align: center;
+}
+
+.workspace-viewer__deleted {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-error, #ff4444);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  padding: 32px;
+  text-align: center;
+}

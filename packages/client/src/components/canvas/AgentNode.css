@@ -1,0 +1,299 @@
+.agent-node {
+  background: var(--color-concrete);
+  border: 2px solid var(--color-text-secondary);
+  border-radius: 8px;
+  padding: 12px 16px;
+  min-width: 180px;
+  max-width: 240px;
+  cursor: grab;
+  transition: border-color 300ms ease-out, box-shadow 300ms ease-out, opacity 300ms ease-out;
+  position: relative;
+  overflow: visible;
+}
+
+.agent-node--selected {
+  border-color: var(--color-acid, #C8FF00);
+  box-shadow: 0 0 12px rgba(200, 255, 0, 0.25);
+}
+
+.agent-node__slug {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.agent-node__label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-text);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-node__auto-badge {
+  margin-top: 6px;
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-acid);
+  border: 1px solid var(--color-acid);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+.agent-node__delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 150ms, color 150ms, background 150ms;
+}
+
+.agent-node:hover .agent-node__delete {
+  opacity: 1;
+}
+
+.agent-node__delete:hover {
+  color: var(--color-magenta, #FF2D78);
+  background: rgba(255, 45, 120, 0.15);
+}
+
+.agent-node__hint {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-text-secondary);
+  opacity: 0;
+  margin-top: 6px;
+  transition: opacity 150ms;
+}
+
+.agent-node--selected .agent-node__hint {
+  opacity: 0.6;
+}
+
+.agent-node__handle {
+  width: 10px;
+  height: 10px;
+  background: var(--color-text-secondary);
+  border: 2px solid var(--color-concrete);
+  border-radius: 50%;
+}
+
+.agent-node__handle:hover {
+  background: var(--color-acid);
+}
+
+/* ============================================
+   State Colors & Effects
+   ============================================ */
+
+/* PENDING — dim, waiting */
+.agent-node--pending {
+  border-color: var(--color-rust);
+  opacity: 0.6;
+}
+
+/* RUNNING — comet particle trail orbiting the border */
+.agent-node--running {
+  border-color: #00ff88;
+  box-shadow: 0 0 12px rgba(0, 255, 136, 0.3);
+}
+
+.agent-node--running::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 12px;
+  background: conic-gradient(
+    from var(--comet-angle, 0deg),
+    transparent 0deg,
+    transparent 280deg,
+    rgba(0, 255, 136, 0.1) 310deg,
+    rgba(0, 255, 136, 0.3) 330deg,
+    rgba(200, 255, 0, 0.6) 345deg,
+    #c8ff00 355deg,
+    #00ff88 360deg
+  );
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  padding: 3px;
+  animation: comet-orbit 1.8s linear infinite;
+  pointer-events: none;
+}
+
+/* Comet head glow particle */
+.agent-node--running::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-acid);
+  box-shadow: 0 0 8px 3px rgba(200, 255, 0, 0.6), 0 0 16px 6px rgba(0, 255, 136, 0.3);
+  animation: comet-particle 1.8s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes comet-orbit {
+  from { --comet-angle: 0deg; }
+  to { --comet-angle: 360deg; }
+}
+
+/* Particle moves along the border perimeter */
+@keyframes comet-particle {
+  0%   { top: -6px;  left: 50%;  transform: translateX(-50%); }
+  25%  { top: 50%;   left: calc(100% + 2px); transform: translateY(-50%); }
+  50%  { top: calc(100% + 2px); left: 50%;  transform: translateX(-50%); }
+  75%  { top: 50%;   left: -6px; transform: translateY(-50%); }
+  100% { top: -6px;  left: 50%;  transform: translateX(-50%); }
+}
+
+/* Register custom property for conic-gradient animation */
+@property --comet-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* CHECKING — amber transition */
+.agent-node--checking {
+  border-color: var(--color-state-checking);
+  box-shadow: 0 0 8px rgba(255, 170, 0, 0.3);
+}
+
+/* PAUSED_FOR_REVIEW — warm magenta glow pulse */
+.agent-node--paused_for_review {
+  border-color: var(--color-state-paused);
+  animation: paused-glow 2s ease-in-out infinite;
+}
+
+@keyframes paused-glow {
+  0%, 100% { box-shadow: 0 0 6px rgba(255, 107, 157, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(255, 107, 157, 0.5), 0 0 40px rgba(255, 107, 157, 0.15); }
+}
+
+/* COMPLETE — cool cyan, solid */
+.agent-node--complete {
+  border-color: var(--color-state-complete);
+  box-shadow: 0 0 6px rgba(0, 212, 255, 0.2);
+  opacity: 0.85;
+}
+
+/* ERROR — red alert */
+.agent-node--error {
+  border-color: var(--color-state-error);
+  box-shadow: 0 0 8px rgba(255, 51, 102, 0.3);
+}
+
+/* SKIPPED — faded out */
+.agent-node--skipped {
+  border-color: var(--color-rust);
+  opacity: 0.35;
+}
+
+/* ============================================
+   Node Activity Indicator
+   ============================================ */
+.agent-node__activity {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 3px 8px;
+  background: rgba(0, 255, 136, 0.06);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.agent-node__activity-icon {
+  font-size: 11px;
+}
+
+.agent-node__activity-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #00ff88;
+}
+
+.agent-node__activity-pulse {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #00ff88;
+  animation: activity-pulse 1.2s ease-in-out infinite;
+  margin-left: auto;
+}
+
+@keyframes activity-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* State label for non-active states */
+.agent-node__state-label {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Review state label — highlighted */
+.agent-node__state-label--review {
+  color: var(--color-state-paused);
+  font-weight: 600;
+}
+
+/* Inline approve button on node */
+.agent-node__approve-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 5px 12px;
+  background: var(--color-acid, #c8ff00);
+  color: var(--color-asphalt, #0d0d0d);
+  border: none;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.agent-node__approve-btn:hover:not(:disabled) {
+  background: #d8ff33;
+}
+
+.agent-node__approve-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Reduced motion — disable all animations */
+@media (prefers-reduced-motion: reduce) {
+  .agent-node--running::before,
+  .agent-node--running::after,
+  .agent-node--paused_for_review,
+  .agent-node__activity-pulse {
+    animation: none;
+  }
+}

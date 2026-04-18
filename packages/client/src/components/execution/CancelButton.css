@@ -1,0 +1,25 @@
+.cancel-button {
+  padding: 6px 16px;
+  border: 1px solid var(--color-rust, #c33c22);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-rust, #c33c22);
+  font-family: var(--font-body, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: rgba(195, 60, 34, 0.15);
+}
+
+.cancel-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cancel-button--loading {
+  opacity: 0.6;
+}

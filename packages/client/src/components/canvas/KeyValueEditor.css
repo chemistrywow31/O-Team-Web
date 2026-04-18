@@ -1,0 +1,72 @@
+.kv-editor {
+  display: flex;
+  flex-direction: column;
+}
+
+.kv-editor__row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+
+.kv-editor__key,
+.kv-editor__value {
+  flex: 1;
+  padding: 6px 8px;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 4px;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+}
+
+.kv-editor__key:focus,
+.kv-editor__value:focus {
+  border-color: var(--color-acid);
+}
+
+.kv-editor__key {
+  text-transform: uppercase;
+}
+
+.kv-editor__key::placeholder,
+.kv-editor__value::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.kv-editor__delete {
+  background: none;
+  border: none;
+  color: var(--color-magenta);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: opacity 0.15s;
+}
+
+.kv-editor__delete:hover {
+  opacity: 0.7;
+}
+
+.kv-editor__add {
+  background: transparent;
+  border: 1px dashed var(--color-rust);
+  color: var(--color-text-secondary);
+  width: 100%;
+  padding: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font-body);
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.kv-editor__add:hover {
+  border-color: var(--color-acid);
+  color: var(--color-acid);
+}

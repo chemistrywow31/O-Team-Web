@@ -1,0 +1,174 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--color-asphalt);
+  border-bottom: 1px solid var(--color-rust);
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.toolbar__name {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  color: var(--color-text);
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar__dirty-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-acid);
+  flex-shrink: 0;
+  animation: dirty-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dirty-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.toolbar__unsaved-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.toolbar__btn {
+  padding: 6px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--color-rust);
+  background: var(--color-concrete);
+  color: var(--color-text);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.toolbar__btn:hover:not(:disabled) {
+  border-color: var(--color-acid);
+  color: var(--color-acid);
+}
+
+.toolbar__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.toolbar__btn--primary {
+  background: var(--color-acid);
+  color: var(--color-asphalt);
+  border-color: var(--color-acid);
+}
+
+.toolbar__btn--primary:hover:not(:disabled) {
+  background: var(--color-primary);
+}
+
+.toolbar__btn--active {
+  border-color: var(--color-acid);
+  color: var(--color-acid);
+}
+
+/* Run button replaced by RunControls component */
+
+/* Keyboard shortcuts help button and overlay */
+.toolbar__shortcuts-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--color-rust);
+  background: var(--color-concrete);
+  color: var(--color-text-secondary);
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  position: relative;
+}
+
+.toolbar__shortcuts-btn:hover {
+  border-color: var(--color-acid);
+  color: var(--color-acid);
+}
+
+.toolbar__shortcuts-btn--active {
+  border-color: var(--color-acid);
+  color: var(--color-acid);
+  background: var(--color-asphalt);
+}
+
+.toolbar__shortcuts-wrapper {
+  position: relative;
+}
+
+.toolbar__shortcuts-overlay {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 200;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 6px;
+  padding: 12px 16px;
+  min-width: 260px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.toolbar__shortcuts-title {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 10px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.toolbar__shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.toolbar__shortcuts-table tr + tr td {
+  padding-top: 6px;
+}
+
+.toolbar__shortcuts-key {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  padding-right: 16px;
+}
+
+.toolbar__shortcuts-key kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--color-rust);
+  background: var(--color-asphalt);
+  color: var(--color-text);
+  font-size: 11px;
+  font-family: var(--font-body);
+}
+
+.toolbar__shortcuts-desc {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-text);
+}

@@ -1,0 +1,58 @@
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.sm {
+  font-size: 14px;
+  width: 16px;
+  height: 16px;
+}
+
+.md {
+  font-size: 18px;
+  width: 22px;
+  height: 22px;
+}
+
+/* State color classes */
+.complete {
+  color: var(--color-state-complete);
+}
+
+.error {
+  color: var(--color-state-error);
+}
+
+.cancelled {
+  color: var(--color-text-secondary);
+}
+
+.running {
+  color: var(--color-state-running);
+}
+
+.paused {
+  color: var(--color-state-paused);
+}
+
+.pending {
+  color: var(--color-rust);
+}
+
+.checking {
+  color: var(--color-state-checking);
+}
+
+.pausedForReview {
+  color: var(--color-state-paused);
+}
+
+.skipped {
+  color: var(--color-rust);
+  opacity: 0.4;
+}

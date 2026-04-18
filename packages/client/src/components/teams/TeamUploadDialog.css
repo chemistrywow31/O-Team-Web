@@ -1,0 +1,241 @@
+.upload-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-modal {
+  width: 100%;
+  max-width: 480px;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.upload-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-rust);
+}
+
+.upload-modal__title {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  color: var(--color-text);
+}
+
+.upload-modal__close {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 24px;
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+  transition: color 0.15s;
+}
+
+.upload-modal__close:hover {
+  color: var(--color-text);
+}
+
+.upload-modal__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--color-rust);
+}
+
+.upload-modal__tab {
+  flex: 1;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.upload-modal__tab:hover {
+  color: var(--color-text);
+}
+
+.upload-modal__tab--active {
+  border-bottom-color: var(--color-acid);
+  color: var(--color-text);
+}
+
+.upload-modal__tab:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.upload-modal__content {
+  padding: 20px;
+}
+
+.upload-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.upload-modal__dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  border: 2px dashed var(--color-rust);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  padding: 16px;
+}
+
+.upload-modal__dropzone:hover,
+.upload-modal__dropzone--dragging {
+  border-color: var(--color-acid);
+  background: rgba(163, 230, 53, 0.05);
+}
+
+.upload-modal__file-input {
+  display: none;
+}
+
+.upload-modal__dropzone-text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.upload-modal__filename {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-acid);
+}
+
+.upload-modal__input {
+  background: var(--color-asphalt);
+  border: 1px solid var(--color-rust);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.upload-modal__input:focus {
+  border-color: var(--color-acid);
+}
+
+.upload-modal__input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.upload-modal__input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.upload-modal__error {
+  color: var(--color-magenta);
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.upload-modal__footer {
+  padding: 12px 20px 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.upload-modal__submit {
+  background: var(--color-acid);
+  color: var(--color-asphalt);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 24px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.upload-modal__submit:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.upload-modal__submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.upload-modal__hint {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+.upload-modal__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.upload-modal__checkbox input[type="checkbox"] {
+  accent-color: var(--color-acid);
+}
+
+.upload-modal__batch-result {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  background: rgba(163, 230, 53, 0.08);
+  border: 1px solid var(--color-rust);
+}
+
+.upload-modal__batch-success {
+  color: var(--color-acid);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.upload-modal__batch-errors {
+  color: var(--color-magenta);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.upload-modal__batch-errors p {
+  margin: 8px 0 4px;
+  font-weight: 600;
+}
+
+.upload-modal__batch-errors ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.upload-modal__batch-errors li {
+  margin: 2px 0;
+}

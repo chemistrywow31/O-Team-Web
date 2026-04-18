@@ -1,0 +1,150 @@
+.bubble {
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--color-border);
+  max-width: 80%;
+}
+
+.user {
+  align-self: flex-end;
+  margin-left: 20%;
+  background: var(--color-rust);
+  border-left: 3px solid var(--color-primary);
+  color: var(--color-text);
+}
+
+.assistant {
+  align-self: flex-start;
+  margin-right: 20%;
+  background: var(--color-concrete);
+  border-left: 3px solid var(--color-warning);
+  color: var(--color-text);
+}
+
+.roleLabel {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.content {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.cursor {
+  animation: blink 1s infinite;
+  color: var(--color-primary);
+}
+
+.interrupted {
+  font-size: 0.8125rem;
+  color: var(--color-magenta);
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.failed {
+  border-left: 3px solid var(--color-magenta, #ff2d55) !important;
+  opacity: 0.85;
+}
+
+.failedLabel {
+  font-size: 0.8125rem;
+  color: var(--color-magenta);
+  font-style: italic;
+}
+
+.retryButton {
+  margin-top: 6px;
+  background: none;
+  border: 1px solid var(--color-magenta);
+  border-radius: 4px;
+  color: var(--color-magenta);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s;
+}
+
+.retryButton:hover {
+  background: rgba(255, 45, 85, 0.12);
+}
+
+.toolUse {
+  align-self: flex-start;
+  margin-right: 20%;
+  background: var(--color-concrete);
+  border-left: 3px solid var(--color-text-secondary);
+  padding: 6px 12px;
+}
+
+.toolIndicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.toolIcon {
+  font-size: 0.875rem;
+}
+
+.toolName {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8125rem;
+}
+
+.complete {
+  align-self: center;
+  max-width: 60%;
+  background: #1a2a1a;
+  border: 1px solid #2e6e2e;
+  text-align: center;
+}
+
+.completeError {
+  background: #2a1a1a;
+  border-color: #6e2e2e;
+}
+
+.completeInfo {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.completeStats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.completeStat {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

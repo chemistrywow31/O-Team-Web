@@ -1,0 +1,104 @@
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 100vh;
+  background: var(--color-concrete);
+  border-right: 1px solid var(--color-rust);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 16px;
+  gap: 4px;
+  z-index: 100;
+}
+
+.sidebar-link {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.sidebar-link.active {
+  background: var(--color-rust);
+  color: var(--color-acid);
+}
+
+.sidebar-link:hover {
+  background: var(--color-rust);
+}
+
+.sidebar-link svg {
+  width: 24px;
+  height: 24px;
+}
+
+.sidebar__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--color-warning);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ── Tooltip ─────────────────────────────────────────────────── */
+
+/* Tooltip bubble */
+.sidebar-link::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--color-concrete);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  border: 1px solid var(--color-rust);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease 200ms;
+  z-index: 200;
+}
+
+/* Left-pointing arrow */
+.sidebar-link::before {
+  content: "";
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: var(--color-rust);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease 200ms;
+  z-index: 200;
+}
+
+.sidebar-link:hover::after,
+.sidebar-link:hover::before {
+  opacity: 1;
+}

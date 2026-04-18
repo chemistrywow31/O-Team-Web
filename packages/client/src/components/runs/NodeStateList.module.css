@@ -1,0 +1,106 @@
+.list {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.nodeRow {
+  margin-bottom: 4px;
+  border-radius: 4px;
+}
+
+.nodeRowSkipped {
+  margin-bottom: 4px;
+  opacity: 0.4;
+  border-radius: 4px;
+}
+
+.nodeRowClickable {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.nodeRowClickable:hover {
+  background: rgba(200, 255, 0, 0.06);
+}
+
+.nodeRowClickable:focus-visible {
+  outline: 2px solid var(--color-acid, #c8ff00);
+  outline-offset: -2px;
+}
+
+.nodeRowSelected {
+  background: rgba(200, 255, 0, 0.12);
+  box-shadow: inset 3px 0 0 var(--color-acid, #c8ff00);
+}
+
+.nodeMain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.nodeLabel {
+  flex: 1;
+  font-size: 13px;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nodeDuration {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.nodeCost {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--color-acid, #c8ff00);
+  white-space: nowrap;
+  margin-left: 4px;
+}
+
+.resumeBtn {
+  padding: 2px 8px;
+  font-size: 11px;
+  background: transparent;
+  border: 1px solid var(--color-acid);
+  color: var(--color-acid);
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-left: 8px;
+}
+
+.resumeBtn:hover {
+  background: rgba(200, 255, 0, 0.1);
+}
+
+.errorToggle {
+  background: none;
+  border: none;
+  color: var(--color-state-error);
+  cursor: pointer;
+  font-size: 10px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+.errorToggle:hover {
+  color: var(--color-magenta);
+}
+
+.errorDetail {
+  margin-left: 24px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--color-state-error);
+  background: var(--color-concrete);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--color-state-error);
+  margin-bottom: 4px;
+}

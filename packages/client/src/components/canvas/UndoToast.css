@@ -1,0 +1,33 @@
+.undo-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 6px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.undo-toast__btn {
+  background: transparent;
+  border: 1px solid var(--color-acid);
+  color: var(--color-acid);
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.undo-toast__btn:hover {
+  background: var(--color-acid);
+  color: var(--color-asphalt);
+}
