@@ -12,6 +12,7 @@ const SOURCE_LABELS: Record<Team["source"], string> = {
   zip: "ZIP",
   git: "GIT",
   local: "LOCAL",
+  demo: "DEMO",
 };
 
 /**

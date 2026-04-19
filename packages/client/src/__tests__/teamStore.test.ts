@@ -36,6 +36,7 @@ const mockTeam: Team = {
   fsPath: "/data/teams/test-team",
   claudeMdPreview: "# Test",
   agentCount: 3,
+  entrySkill: null,
   createdAt: new Date("2026-01-01"),
   updatedAt: new Date("2026-01-01"),
 };
@@ -49,6 +50,7 @@ const mockTeam2: Team = {
   fsPath: "/data/teams/second-team",
   claudeMdPreview: "# Second",
   agentCount: 2,
+  entrySkill: null,
   createdAt: new Date("2026-01-02"),
   updatedAt: new Date("2026-01-02"),
 };
