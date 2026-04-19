@@ -17,15 +17,41 @@
  */
 
 /**
+ * Hard-required handoff block appended to every non-last, non-follow-up node.
+ * Phrased as a non-negotiable requirement so Claude does not skip it after
+ * getting absorbed in the main task. The server also verifies the file
+ * exists on node exit — missing output.md transitions the node to ERROR.
+ */
+function mandatoryHandoffBlock(runId: string): string {
+  return (
+    `<handoff_requirement>\n` +
+    `MANDATORY — this is NOT optional and NOT skippable.\n\n` +
+    `Before you exit, you MUST write a handoff summary to \`${runId}/output.md\` ` +
+    `in the current working directory. This file is how the next team in the ` +
+    `pipeline receives your work. If this file is missing when you exit, the ` +
+    `run is marked as failed and the next team cannot start — even if your ` +
+    `main task succeeded.\n\n` +
+    `The file must include:\n` +
+    `- What you accomplished (files touched, changes made, results produced)\n` +
+    `- Key decisions and their rationale\n` +
+    `- Anything the next team needs to know (gotchas, context, assumptions, open questions)\n` +
+    `- Paths or references the next team should consult\n\n` +
+    `Rules:\n` +
+    `- Write \`${runId}/output.md\` LAST, after all other work is complete.\n` +
+    `- Even if your main task is blocked, incomplete, or errored out, still write \`${runId}/output.md\` describing the current state so the next team can react.\n` +
+    `- Do not substitute another filename or location — it must be exactly \`${runId}/output.md\` under the current working directory.\n` +
+    `</handoff_requirement>`
+  );
+}
+
+/**
  * Build the prompt suffix for first node (no upstream, not last) — do work + write handoff.
  * Uses run-scoped directory for output.md.
  */
 export function promptSuffixNoContext(runId: string): string {
   return (
     "Do your work as you normally would — write code, documentation, and files to the appropriate locations.\n\n" +
-    `When finished, ADDITIONALLY write a concise handoff summary to \`${runId}/output.md\` in the current directory. ` +
-    "This summary will be passed as context to the next team in the pipeline. " +
-    "Include: what was done, key decisions, and anything the next team needs to know."
+    mandatoryHandoffBlock(runId)
   );
 }
 
@@ -37,9 +63,7 @@ export function promptSuffixWithContext(runId: string): string {
   return (
     `Read \`${runId}/input.md\` first — it contains the handoff summary from the previous team in the pipeline.\n\n` +
     "Do your work as you normally would — write code, documentation, and files to the appropriate locations.\n\n" +
-    `When finished, ADDITIONALLY write a concise handoff summary to \`${runId}/output.md\` in the current directory. ` +
-    "This summary will be passed as context to the next team in the pipeline. " +
-    "Include: what was done, key decisions, and anything the next team needs to know."
+    mandatoryHandoffBlock(runId)
   );
 }
 
@@ -159,6 +183,13 @@ export interface AssembledCommand {
 export interface AssembleOptions {
   /** Optional model override, forwarded as `--model <value>` to the CLI. */
   model?: string;
+  /**
+   * Optional entry-skill identifier (e.g., "boss", "levi") detected on the team.
+   * When set, the assembled prompt is prefixed with `/<entrySkill> ` so that
+   * A-Team coordinator workflows gated by `disable-model-invocation: true` fire.
+   * When null/empty/omitted, the prompt is byte-for-byte identical to legacy output.
+   */
+  entrySkill?: string | null;
 }
 
 export function assembleCommand(
@@ -183,11 +214,23 @@ export function assembleCommand(
     suffix = hasUpstreamContext ? promptSuffixWithContext(runId) : promptSuffixNoContext(runId);
   }
 
+  const entrySkill = options.entrySkill && options.entrySkill.trim() ? options.entrySkill.trim() : null;
+  const trimmedPrompt = prompt && prompt.trim() ? prompt.trim() : "";
+
+  let body: string;
+  if (entrySkill && trimmedPrompt) {
+    body = `/${entrySkill} ${trimmedPrompt}`;
+  } else if (entrySkill) {
+    body = `/${entrySkill}`;
+  } else {
+    body = trimmedPrompt;
+  }
+
   let rawPrompt: string;
-  if (prompt && prompt.trim() && suffix) {
-    rawPrompt = `${prompt.trim()}\n\n${suffix}`;
-  } else if (prompt && prompt.trim()) {
-    rawPrompt = prompt.trim();
+  if (body && suffix) {
+    rawPrompt = `${body}\n\n${suffix}`;
+  } else if (body) {
+    rawPrompt = body;
   } else {
     rawPrompt = suffix;
   }

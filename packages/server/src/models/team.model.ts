@@ -14,6 +14,7 @@ const teamSchema = new Schema<Team>(
     fsPath: { type: String, required: true },
     claudeMdPreview: { type: String, default: "" },
     agentCount: { type: Number, default: 0 },
+    entrySkill: { type: String, default: null },
   },
   { timestamps: true },
 );

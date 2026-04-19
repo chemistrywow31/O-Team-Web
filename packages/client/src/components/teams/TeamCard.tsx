@@ -13,6 +13,7 @@ const SOURCE_LABELS: Record<Team["source"], string> = {
   zip: "ZIP",
   git: "GIT",
   local: "LOCAL",
+  demo: "DEMO",
 };
 
 /**
@@ -56,6 +57,15 @@ export function TeamCard({ team, onClick }: TeamCardProps): JSX.Element {
           {SOURCE_LABELS[team.source]}
         </span>
         <span className="team-card__agents">{t("teams.agentCount", { count: team.agentCount })}</span>
+        {team.entrySkill ? (
+          <span className="team-card__entry-skill" title={t("teams.entrySkillTitle") ?? ""}>
+            /{team.entrySkill}
+          </span>
+        ) : (
+          <span className="team-card__entry-skill team-card__entry-skill--plain">
+            {t("teams.plainPrompt")}
+          </span>
+        )}
       </div>
       <div className="team-card__preview">{previewLines}</div>
     </div>

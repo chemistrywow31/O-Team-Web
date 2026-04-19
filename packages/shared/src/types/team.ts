@@ -13,6 +13,7 @@ export interface Team {
   fsPath: string;
   claudeMdPreview: string;
   agentCount: number;
+  entrySkill: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

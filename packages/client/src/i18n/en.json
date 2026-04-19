@@ -35,6 +35,8 @@
   "teams.noTeamsSubtext": "Upload your first AI agent team to get started",
   "teams.uploadTeam": "Upload Team",
   "teams.agentCount": "{{count}} agents",
+  "teams.entrySkillTitle": "Team is invoked via its coordinator entry-point skill",
+  "teams.plainPrompt": "plain prompt",
   "teams.importTitle": "Import Team",
   "teams.tabZip": "ZIP Upload",
   "teams.tabGit": "Git Clone",

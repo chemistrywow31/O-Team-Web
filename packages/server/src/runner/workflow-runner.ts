@@ -3,10 +3,11 @@ import { copyFile as fsCopyFile, stat as fsStat, mkdir as fsMkdir } from "fs/pro
 import path from "path";
 import type { RunNode } from "@o-team/shared";
 import { RunModel } from "../models/run.model.js";
+import { TeamModel } from "../models/team.model.js";
 import { chatPtyManager } from "./chat-pty-manager.js";
 import { assembleCommand, expandNodeRefs } from "./command-assembler.js";
 import { JsonStreamParser, isComplete } from "./json-stream-parser.js";
-import { setupContext, relayOutput } from "./context-relay.js";
+import { setupContext, relayOutput, verifyOutputExists } from "./context-relay.js";
 import { transitionNode } from "./node-state-machine.js";
 import { emitRunState, emitPtyOutput, emitRunComplete, emitChatMessage, emitChatComplete, emitNodeActivity, emitAgentActivity, emitNodeState } from "../socket/run-events.js";
 import { EventLogger } from "./event-logger.js";
@@ -154,8 +155,13 @@ export class WorkflowRunner {
     const hasUpstream = nodeIndex > 0;
     const isLastNode = nodeIndex + 1 >= (run.nodes as RunNode[]).length;
 
+    // Resolve entry skill for this node's team (team nodes only)
+    const followUpEntrySkill = await this.resolveEntrySkill(node as RunNode & { teamId?: string; nodeType?: string });
+
     // Assemble command with follow-up prompt (lighter suffix)
-    const { command, fullPrompt: followUpText } = assembleCommand(runId, false, prompt, hasUpstream, isLastNode, true);
+    const { command, fullPrompt: followUpText } = assembleCommand(runId, false, prompt, hasUpstream, isLastNode, true, {
+      entrySkill: followUpEntrySkill,
+    });
 
     // Append follow-up prompt to prompt.md for audit trail
     if (node.workingDir) {
@@ -589,6 +595,7 @@ export class WorkflowRunner {
     if (node.command) {
       effectiveCommand = node.command;
     } else {
+      const entrySkill = await this.resolveEntrySkill(nodeTyped);
       const assembled = assembleCommand(
         run.runId,
         node.autoProceed,
@@ -596,7 +603,7 @@ export class WorkflowRunner {
         hasUpstream,
         isLastNode,
         false,
-        { model: nodeTyped.model },
+        { model: nodeTyped.model, entrySkill },
       );
       effectiveCommand = assembled.command;
       fullPromptText = assembled.fullPrompt;
@@ -745,6 +752,29 @@ export class WorkflowRunner {
   }
 
   /**
+   * Look up the entry-skill identifier (e.g., "boss", "levi") for a team node.
+   * Returns null for prompt nodes, nodes without a teamId, or teams whose entry
+   * skill could not be detected at import time.
+   */
+  private async resolveEntrySkill(
+    node: { teamId?: string; nodeType?: string },
+  ): Promise<string | null> {
+    if (node.nodeType === "prompt") return null;
+    if (!node.teamId) return null;
+    try {
+      const team = await TeamModel.findById(node.teamId).select("entrySkill").lean().exec();
+      const entrySkill = (team as { entrySkill?: string | null } | null)?.entrySkill;
+      return entrySkill && entrySkill.trim() ? entrySkill : null;
+    } catch (err) {
+      logger.warn("Failed to resolve entrySkill for node", {
+        teamId: node.teamId,
+        error: err instanceof Error ? err.message : String(err),
+      });
+      return null;
+    }
+  }
+
+  /**
    * Handle a node's PTY process exit. Transitions through CHECKING intermediate
    * state before reaching final state based on exit code and autoProceed setting.
    *
@@ -801,6 +831,37 @@ export class WorkflowRunner {
         error: (err as Error).message,
       });
       return;
+    }
+
+    // Before treating exit 0 as success, non-last nodes must have produced
+    // output.md — otherwise downstream nodes start with no input and silently
+    // degrade. Fail fast with a clear error instead.
+    if (exitCode === 0 && nodeIndex + 1 < totalNodes) {
+      const runForCheck = await RunModel.findOne({ runId }).exec();
+      const currentNodeForCheck = runForCheck
+        ? (runForCheck.nodes as RunNode[])[nodeIndex]
+        : null;
+      if (currentNodeForCheck?.workingDir) {
+        const hasOutput = await verifyOutputExists(
+          currentNodeForCheck.workingDir,
+          runId,
+        );
+        if (!hasOutput) {
+          logger.error("Node exited without producing output.md", {
+            runId,
+            nodeId,
+            workingDir: currentNodeForCheck.workingDir,
+          });
+          await transitionNode(runId, nodeId, "CHECKING", "ERROR", {
+            errorMessage:
+              "Node exited without producing output.md. Downstream nodes need this handoff file — check the node's prompt and rerun.",
+            finishedAt,
+          });
+          await RunModel.updateOne({ runId }, { $set: { state: "PAUSED" } });
+          emitRunState(runId, "PAUSED", { finishedAt });
+          return;
+        }
+      }
     }
 
     if (exitCode === 0 && autoProceed) {

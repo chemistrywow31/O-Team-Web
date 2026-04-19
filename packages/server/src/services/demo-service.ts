@@ -6,6 +6,7 @@ import { TeamModel } from "../models/team.model.js";
 import { WorkflowModel } from "../models/workflow.model.js";
 import { WorkflowService } from "./workflow-service.js";
 import { parseName, parsePreview, countAgents } from "../utils/claude-md-parser.js";
+import { detectEntrySkill } from "../utils/entry-skill-detector.js";
 import { config } from "../config.js";
 import { logger } from "../logger.js";
 
@@ -59,6 +60,7 @@ export class DemoService {
       const name = parseName(claudeMdContent) ?? slug;
       const claudeMdPreview = parsePreview(claudeMdContent);
       const agentCount = await countAgents(targetDir);
+      const entrySkill = await detectEntrySkill(targetDir);
 
       // Create team in database
       const team = await TeamModel.create({
@@ -69,6 +71,7 @@ export class DemoService {
         fsPath: targetDir,
         claudeMdPreview,
         agentCount,
+        entrySkill,
       });
 
       loaded.push(team as unknown as Team);
@@ -128,7 +131,7 @@ export class DemoService {
             readPaths: [],
             writePaths: [],
             autoProceed: true,
-            timeoutSeconds: 1800,
+            timeoutSeconds: 0,
             envOverrides: {},
             prompt:
               "Research the given topic thoroughly. Produce a structured brief with key findings, notable sources, and open questions.",
@@ -146,7 +149,7 @@ export class DemoService {
             readPaths: [],
             writePaths: [],
             autoProceed: true,
-            timeoutSeconds: 1800,
+            timeoutSeconds: 0,
             envOverrides: {},
             prompt:
               "Analyze the research brief from the previous step. Identify patterns, trends, risks, and opportunities. Produce a structured analysis report.",
@@ -164,7 +167,7 @@ export class DemoService {
             readPaths: [],
             writePaths: [],
             autoProceed: false,
-            timeoutSeconds: 1800,
+            timeoutSeconds: 0,
             envOverrides: {},
             prompt:
               "Synthesize the analysis into 3 actionable recommendations. Prioritize by impact. Include implementation steps and success metrics.",

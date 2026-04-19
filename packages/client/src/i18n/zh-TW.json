@@ -35,6 +35,8 @@
   "teams.noTeamsSubtext": "上傳你的第一個 AI 代理團隊來開始",
   "teams.uploadTeam": "上傳團隊",
   "teams.agentCount": "{{count}} 個代理",
+  "teams.entrySkillTitle": "透過 coordinator 入口 skill 啟動團隊",
+  "teams.plainPrompt": "純 prompt",
   "teams.importTitle": "匯入團隊",
   "teams.tabZip": "ZIP 上傳",
   "teams.tabGit": "Git 複製",

@@ -6,6 +6,7 @@ import type { Team } from "@o-team/shared";
 import { TeamModel } from "../models/team.model.js";
 import { generateUniqueSlug } from "../utils/slug.js";
 import { parseName, parsePreview, countAgents } from "../utils/claude-md-parser.js";
+import { detectEntrySkill } from "../utils/entry-skill-detector.js";
 import { validateZip } from "./zip-validator.js";
 import { config } from "../config.js";
 import { logger } from "../logger.js";
@@ -101,6 +102,7 @@ export class TeamService {
     }
 
     const agentCount = await countAgents(targetDir);
+    const entrySkill = await detectEntrySkill(targetDir);
 
     const team = await TeamModel.create({
       name,
@@ -110,6 +112,7 @@ export class TeamService {
       fsPath: targetDir,
       claudeMdPreview,
       agentCount,
+      entrySkill,
     });
 
     return team as unknown as Team;
@@ -206,6 +209,7 @@ export class TeamService {
         }
 
         const agentCount = await countAgents(targetDir);
+        const entrySkill = await detectEntrySkill(targetDir);
 
         const team = await TeamModel.create({
           name,
@@ -215,6 +219,7 @@ export class TeamService {
           fsPath: targetDir,
           claudeMdPreview,
           agentCount,
+          entrySkill,
         });
 
         imported.push(team as unknown as Team);
@@ -299,6 +304,7 @@ export class TeamService {
       await rename(tempDir, finalDir);
 
       const agentCount = await countAgents(finalDir);
+      const entrySkill = await detectEntrySkill(finalDir);
 
       const team = await TeamModel.create({
         name,
@@ -308,6 +314,7 @@ export class TeamService {
         fsPath: finalDir,
         claudeMdPreview,
         agentCount,
+        entrySkill,
       });
 
       return team as unknown as Team;
@@ -393,6 +400,7 @@ export class TeamService {
     await symlink(localPath, symlinkPath);
 
     const agentCount = await countAgents(localPath);
+    const entrySkill = await detectEntrySkill(localPath);
 
     const team = await TeamModel.create({
       name,
@@ -402,6 +410,7 @@ export class TeamService {
       fsPath: symlinkPath,
       claudeMdPreview,
       agentCount,
+      entrySkill,
     });
 
     return team as unknown as Team;

@@ -71,4 +71,81 @@ describe("command-assembler", () => {
       expect(result).not.toContain("output.md");
     });
   });
+
+  describe("entry-skill prefix", () => {
+    it("prepends /<entrySkill> before user prompt when entrySkill is set", () => {
+      const { fullPrompt } = assembleCommand(RUN_ID, false, "Implement login", true, false, false, {
+        entrySkill: "boss",
+      });
+      expect(fullPrompt.startsWith("/boss Implement login\n\n")).toBe(true);
+    });
+
+    it("emits /<entrySkill> alone when user prompt is empty", () => {
+      const { fullPrompt } = assembleCommand(RUN_ID, false, "", true, false, false, {
+        entrySkill: "boss",
+      });
+      expect(fullPrompt.startsWith("/boss\n\n")).toBe(true);
+      expect(fullPrompt).not.toMatch(/^\/boss /);
+    });
+
+    it("supports branded aliases such as /levi", () => {
+      const { fullPrompt } = assembleCommand(RUN_ID, false, "Analyze market", false, false, false, {
+        entrySkill: "levi",
+      });
+      expect(fullPrompt.startsWith("/levi Analyze market\n\n")).toBe(true);
+    });
+
+    it("treats null/undefined/empty entrySkill as legacy (no prefix)", () => {
+      const { fullPrompt: nullCase } = assembleCommand(RUN_ID, false, "Do it", true, false, false, {
+        entrySkill: null,
+      });
+      const { fullPrompt: emptyCase } = assembleCommand(RUN_ID, false, "Do it", true, false, false, {
+        entrySkill: "",
+      });
+      const { fullPrompt: omittedCase } = assembleCommand(RUN_ID, false, "Do it", true, false, false);
+      expect(nullCase).toBe(omittedCase);
+      expect(emptyCase).toBe(omittedCase);
+      expect(nullCase.startsWith("Do it\n\n")).toBe(true);
+      // The legacy output has `/input.md` and `/output.md` paths but NEVER a leading slash-command
+      expect(nullCase.split("\n")[0]).toBe("Do it");
+    });
+
+    it("preserves byte-for-byte output with legacy callers when entrySkill omitted", () => {
+      const withOptions = assembleCommand(RUN_ID, false, "Legacy prompt", true, false, false, {});
+      const withoutOptions = assembleCommand(RUN_ID, false, "Legacy prompt", true, false, false);
+      expect(withOptions.fullPrompt).toBe(withoutOptions.fullPrompt);
+      expect(withOptions.command).toBe(withoutOptions.command);
+    });
+
+    it("applies prefix to follow-up prompts too", () => {
+      const { fullPrompt } = assembleCommand(RUN_ID, false, "Extra note", true, false, true, {
+        entrySkill: "boss",
+      });
+      expect(fullPrompt.startsWith("/boss Extra note")).toBe(true);
+    });
+
+    it("applies prefix to last-node prompts too", () => {
+      const { fullPrompt } = assembleCommand(RUN_ID, false, "Wrap up", true, true, false, {
+        entrySkill: "boss",
+      });
+      expect(fullPrompt.startsWith("/boss Wrap up\n\n")).toBe(true);
+      expect(fullPrompt).not.toContain("output.md");
+    });
+
+    it("trims whitespace from entrySkill and user prompt", () => {
+      const { fullPrompt } = assembleCommand(RUN_ID, false, "  Do it  ", true, false, false, {
+        entrySkill: "  boss  ",
+      });
+      expect(fullPrompt.startsWith("/boss Do it\n\n")).toBe(true);
+    });
+
+    it("still works with model flag forwarded", () => {
+      const { command } = assembleCommand(RUN_ID, false, "Go", true, false, false, {
+        entrySkill: "boss",
+        model: "claude-opus-4-7",
+      });
+      expect(command).toContain("/boss Go");
+      expect(command).toContain("--model claude-opus-4-7");
+    });
+  });
 });

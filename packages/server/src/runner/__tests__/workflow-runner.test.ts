@@ -82,6 +82,13 @@ vi.mock("../node-state-machine.js", () => ({
   transitionNode: mockTransitionNode,
 }));
 
+const mockTeamFindById = vi.fn();
+vi.mock("../../models/team.model.js", () => ({
+  TeamModel: {
+    findById: mockTeamFindById,
+  },
+}));
+
 vi.mock("../../services/workspace-watcher.js", () => ({
   workspaceWatcher: {
     startWatching: vi.fn(),
@@ -183,6 +190,14 @@ describe("WorkflowRunner", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers();
+    // Default TeamModel stub: no entrySkill (null) for team lookups used by resolveEntrySkill
+    mockTeamFindById.mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        lean: vi.fn().mockReturnValue({
+          exec: vi.fn().mockResolvedValue({ entrySkill: null }),
+        }),
+      }),
+    });
   });
 
   afterEach(() => {
@@ -205,7 +220,15 @@ describe("WorkflowRunner", () => {
       expect(spawnArgs.nodeId).toBe("node-a");
       expect(spawnArgs.workspacePath).toBe("/tmp/workspace/alpha");
       // Single node → hasUpstream=false, isLastNode=true
-      expect(mockAssembleCommand).toHaveBeenCalledWith("run-001", true, "Do the thing", false, true);
+      expect(mockAssembleCommand).toHaveBeenCalledWith(
+        "run-001",
+        true,
+        "Do the thing",
+        false,
+        true,
+        false,
+        expect.objectContaining({ entrySkill: null }),
+      );
     });
 
     it("onLine callback calls JsonStreamParser.parseLine per line and emits chat:message for ChatStreamMessage", async () => {
@@ -395,7 +418,15 @@ describe("WorkflowRunner", () => {
       await runner.followUpPrompt("run-001", "node-a", "Fix the bug");
 
       // Single node → hasUpstream=false, isLastNode=true, isFollowUp=true
-      expect(mockAssembleCommand).toHaveBeenCalledWith("run-001", false, "Fix the bug", false, true, true);
+      expect(mockAssembleCommand).toHaveBeenCalledWith(
+        "run-001",
+        false,
+        "Fix the bug",
+        false,
+        true,
+        true,
+        expect.objectContaining({ entrySkill: null }),
+      );
       const spawnArgs = mockSpawnChat.mock.calls[0][0];
       expect(spawnArgs.runId).toBe("run-001");
       expect(spawnArgs.nodeId).toBe("node-a");

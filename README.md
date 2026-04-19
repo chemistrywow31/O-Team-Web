@@ -43,6 +43,8 @@ O-Team **consumes** these team folders and lets you:
 3. **Execute** the pipeline with real-time chat monitoring
 4. **Review** outputs at each step before proceeding
 
+On import, O-Team scans `.claude/skills/*/SKILL.md` for A-Team-style entry-point skills (those with `disable-model-invocation: true`). If one is found, pipeline nodes invoke that team via the slash command — `/boss`, `/levi`, or whatever the team author chose — which fires the team's full coordinator workflow. The canonical `boss` skill wins when a team ships more than one candidate; ties without `boss` fall back to alphabetical order and log a warning. Teams with no entry skill run as "plain prompt" and behave exactly as before.
+
 ```
 ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
 │  A-Team #1  │───▶│  A-Team #2  │───▶│  A-Team #3  │───▶│  A-Team #4  │

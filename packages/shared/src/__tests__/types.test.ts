@@ -83,6 +83,7 @@ describe("@o-team/shared type exports", () => {
         fsPath: "/data/teams/test-team",
         claudeMdPreview: "# Test Team",
         agentCount: 3,
+        entrySkill: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       };

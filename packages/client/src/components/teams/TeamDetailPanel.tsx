@@ -106,6 +106,18 @@ export function TeamDetailPanel(): JSX.Element | null {
           <span className="detail-panel__agents">
             {t("teams.agentCount", { count: selectedTeam.agentCount })}
           </span>
+          {selectedTeam.entrySkill ? (
+            <span
+              className="detail-panel__entry-skill"
+              title={t("teams.entrySkillTitle") ?? ""}
+            >
+              /{selectedTeam.entrySkill}
+            </span>
+          ) : (
+            <span className="detail-panel__entry-skill detail-panel__entry-skill--plain">
+              {t("teams.plainPrompt")}
+            </span>
+          )}
         </div>
 
         <div className="detail-panel__info">

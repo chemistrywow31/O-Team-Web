@@ -60,6 +60,25 @@
   color: var(--color-text-secondary);
 }
 
+.team-card__entry-skill {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-acid);
+  color: #000;
+}
+
+.team-card__entry-skill--plain {
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-weight: 400;
+  opacity: 0.65;
+}
+
 .team-card__preview {
   font-family: var(--font-mono);
   font-size: 12px;
