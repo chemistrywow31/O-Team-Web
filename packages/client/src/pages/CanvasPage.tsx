@@ -8,6 +8,7 @@ import { NodeConfigPanel } from "../components/canvas/NodeConfigPanel";
 import { Toolbar } from "../components/canvas/Toolbar";
 import { WorkflowBrowserPanel } from "../components/canvas/WorkflowBrowserPanel";
 import { ExecutionPanel } from "../components/execution/ExecutionPanel";
+import { TeamInternalsPanel } from "../components/canvas/TeamInternalsPanel";
 import { FloatingFilePreview } from "../components/workspace/FloatingFilePreview";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
@@ -185,6 +186,8 @@ export function CanvasPage() {
       </div>
       {/* Floating file preview — rendered via portal at body level */}
       {!isExecutionMode && <FloatingFilePreview />}
+      {/* Team internals — floating panel, available in both edit and execution mode */}
+      <TeamInternalsPanel />
       {/* Unsaved changes navigation blocker dialog */}
       <ConfirmDialog
         open={blocker.state === "blocked"}

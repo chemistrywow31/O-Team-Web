@@ -7,6 +7,7 @@ import { WorkflowModel } from "../models/workflow.model.js";
 import { WorkflowService } from "./workflow-service.js";
 import { parseName, parsePreview, countAgents } from "../utils/claude-md-parser.js";
 import { detectEntrySkill } from "../utils/entry-skill-detector.js";
+import { detectClaudeAssets } from "../utils/claude-assets-detector.js";
 import { config } from "../config.js";
 import { logger } from "../logger.js";
 
@@ -61,6 +62,7 @@ export class DemoService {
       const claudeMdPreview = parsePreview(claudeMdContent);
       const agentCount = await countAgents(targetDir);
       const entrySkill = await detectEntrySkill(targetDir);
+      const claudeAssets = await detectClaudeAssets(targetDir);
 
       // Create team in database
       const team = await TeamModel.create({
@@ -72,6 +74,7 @@ export class DemoService {
         claudeMdPreview,
         agentCount,
         entrySkill,
+        claudeAssets,
       });
 
       loaded.push(team as unknown as Team);

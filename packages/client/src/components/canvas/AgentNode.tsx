@@ -6,6 +6,7 @@ import type { NodeConfig, NodeState } from "@o-team/shared";
 import { useWorkflowStore } from "../../stores/workflowStore";
 import { useRunStore } from "../../stores/runStore";
 import { useUIStore } from "../../stores/uiStore";
+import { useTeamStore } from "../../stores/teamStore";
 import "./AgentNode.css";
 
 /** Data payload for AgentNode custom React Flow node. */
@@ -45,12 +46,25 @@ function AgentNodeComponent({ id, data, selected }: NodeProps) {
   const activeRun = useRunStore((s) => s.activeRun);
   const isExecutionMode = activeRun !== null;
   const deleteElements = useWorkflowStore((s) => s.deleteElements);
+  const openTeamInternals = useUIStore((s) => s.openTeamInternals);
   const { getEdges } = useReactFlow();
 
   const [approving, setApproving] = useState(false);
 
   // Get current node activity from uiStore
   const activity = useUIStore((s) => s.nodeActivities[id]);
+
+  // Team claude assets counts (agents / skills / rules)
+  const team = useTeamStore((s) => s.teams.find((tm) => tm._id === nodeData.teamId));
+  const assets = team?.claudeAssets;
+  const statCounts: { agents: number; skills: number; rules: number } | null = assets
+    ? {
+        agents: assets.agents.length,
+        skills: assets.skills.length,
+        rules: assets.rules.length,
+      }
+    : null;
+  const hasStats = statCounts !== null && (statCounts.agents > 0 || statCounts.skills > 0 || statCounts.rules > 0);
 
   const stateClass = nodeData.executionState
     ? `agent-node--${nodeData.executionState.toLowerCase()}`
@@ -81,6 +95,14 @@ function AgentNodeComponent({ id, data, selected }: NodeProps) {
     [activeRun, id, approving]
   );
 
+  const handleStatsClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      openTeamInternals(id);
+    },
+    [id, openTeamInternals]
+  );
+
   const isPaused = nodeData.executionState === "PAUSED_FOR_REVIEW";
 
   // Determine if this is the last node in the pipeline
@@ -106,6 +128,31 @@ function AgentNodeComponent({ id, data, selected }: NodeProps) {
       )}
       <div className="agent-node__slug">{nodeData.teamSlug}</div>
       <div className="agent-node__label">{nodeData.label}</div>
+      {hasStats && statCounts && (
+        <button
+          type="button"
+          className="agent-node__stats"
+          onClick={handleStatsClick}
+          title={t("canvas.teamInternalsHint")}
+          aria-label={t("canvas.teamInternalsHint")}
+          data-testid="agent-node-stats"
+        >
+          <span className="agent-node__stat">
+            <span className="agent-node__stat-label">{t("canvas.statsAgents")}</span>
+            <span className="agent-node__stat-value">{statCounts.agents}</span>
+          </span>
+          <span className="agent-node__stat-sep" aria-hidden="true">|</span>
+          <span className="agent-node__stat">
+            <span className="agent-node__stat-label">{t("canvas.statsSkills")}</span>
+            <span className="agent-node__stat-value">{statCounts.skills}</span>
+          </span>
+          <span className="agent-node__stat-sep" aria-hidden="true">|</span>
+          <span className="agent-node__stat">
+            <span className="agent-node__stat-label">{t("canvas.statsRules")}</span>
+            <span className="agent-node__stat-value">{statCounts.rules}</span>
+          </span>
+        </button>
+      )}
       {nodeData.config.autoProceed && (
         <div className="agent-node__auto-badge" title={t("canvas.autoProceed")}>
           {t("canvas.autoBadge")}

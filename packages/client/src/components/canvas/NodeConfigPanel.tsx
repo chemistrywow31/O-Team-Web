@@ -6,6 +6,7 @@ import { useUIStore } from "../../stores/uiStore";
 import { useWorkflowStore } from "../../stores/workflowStore";
 import { useTeamStore } from "../../stores/teamStore";
 import { TagInput } from "./TagInput";
+import { StepRefPicker } from "./StepRefPicker";
 import { FileTree } from "../workspace/FileTree";
 import type { FileSelection } from "../workspace/FileTree";
 import { fetchDirectoryTree } from "../../lib/workspace-api";
@@ -37,8 +38,12 @@ export function NodeConfigPanel(): JSX.Element | null {
   const teams = useTeamStore((s) => s.teams);
 
   const node = nodes.find((n) => n.id === selectedNodeId);
+  const nodeIndex = node ? nodes.findIndex((n) => n.id === node.id) : -1;
+  const priorNodes = nodeIndex > 0 ? nodes.slice(0, nodeIndex) : [];
+
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [showStepPicker, setShowStepPicker] = useState(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
 
   // File tree state for directory preview
@@ -90,6 +95,43 @@ export function NodeConfigPanel(): JSX.Element | null {
   useEffect(() => {
     autoResizePrompt();
   }, [node?.config.prompt, autoResizePrompt]);
+
+  // Close the step-ref picker whenever we switch to a different node
+  useEffect(() => {
+    setShowStepPicker(false);
+  }, [selectedNodeId]);
+
+  const insertStepRef = useCallback(
+    (token: string): void => {
+      if (!selectedNodeId || !node) return;
+      const el = promptRef.current;
+      const current = node.config.prompt ?? "";
+      if (!el) {
+        updateNodeConfig(selectedNodeId, { prompt: current + token });
+        setShowStepPicker(false);
+        return;
+      }
+      const start = el.selectionStart ?? current.length;
+      const end = el.selectionEnd ?? current.length;
+      const before = current.slice(0, start);
+      const after = current.slice(end);
+      const needsLeadingSpace = before.length > 0 && !/\s$/.test(before);
+      const needsTrailingSpace = after.length > 0 && !/^\s/.test(after);
+      const insertion = `${needsLeadingSpace ? " " : ""}${token}${needsTrailingSpace ? " " : ""}`;
+      const next = before + insertion + after;
+      updateNodeConfig(selectedNodeId, { prompt: next });
+      setShowStepPicker(false);
+      requestAnimationFrame(() => {
+        const target = promptRef.current;
+        if (!target) return;
+        const caret = start + insertion.length;
+        target.focus();
+        target.setSelectionRange(caret, caret);
+        autoResizePrompt();
+      });
+    },
+    [selectedNodeId, node, updateNodeConfig, autoResizePrompt]
+  );
 
   const handleLabelChange = (label: string): void => {
     if (!selectedNodeId) return;
@@ -143,8 +185,30 @@ export function NodeConfigPanel(): JSX.Element | null {
             </div>
 
             {/* Default Prompt */}
-            <div className="config-panel__field">
-              <label className="config-panel__label">{t("canvas.prompt")}</label>
+            <div className="config-panel__field config-panel__field--prompt">
+              <div className="config-panel__prompt-header">
+                <label className="config-panel__label">{t("canvas.prompt")}</label>
+                <div className="config-panel__prompt-toolbar">
+                  <button
+                    type="button"
+                    className="config-panel__prompt-tool"
+                    onClick={() => setShowStepPicker((v) => !v)}
+                    title={t("canvas.insertStepRefTitle")}
+                    aria-haspopup="dialog"
+                    aria-expanded={showStepPicker}
+                    data-testid="insert-step-ref-btn"
+                  >
+                    {t("canvas.insertStepRef")}
+                  </button>
+                </div>
+                {showStepPicker && (
+                  <StepRefPicker
+                    priorNodes={priorNodes}
+                    onPick={insertStepRef}
+                    onClose={() => setShowStepPicker(false)}
+                  />
+                )}
+              </div>
               <textarea
                 ref={promptRef}
                 className="config-panel__textarea"

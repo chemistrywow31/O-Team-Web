@@ -1,4 +1,11 @@
-export type { Team, TeamSourceMeta } from "./types/team.js";
+export type {
+  Team,
+  TeamSourceMeta,
+  ClaudeAssets,
+  ClaudeAgentInfo,
+  ClaudeSkillInfo,
+  ClaudeRuleInfo,
+} from "./types/team.js";
 export type { Workflow, WorkflowNode, WorkflowEdge, NodeConfig } from "./types/workflow.js";
 export type {
   PromptChain,
@@ -21,10 +28,16 @@ export type {
   RunNode,
   RunNodeLog,
   NodeState,
+  NodeErrorKind,
   NodeType,
   RunState,
   RunSourceType,
 } from "./types/run.js";
+export type {
+  Schedule,
+  CreateScheduleInput,
+  UpdateScheduleInput,
+} from "./types/schedule.js";
 export type {
   ErrorResponse,
   ChatMessageRequest,

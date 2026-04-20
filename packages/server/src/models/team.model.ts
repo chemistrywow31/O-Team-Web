@@ -15,6 +15,36 @@ const teamSchema = new Schema<Team>(
     claudeMdPreview: { type: String, default: "" },
     agentCount: { type: Number, default: 0 },
     entrySkill: { type: String, default: null },
+    claudeAssets: {
+      type: {
+        agents: [
+          {
+            _id: false,
+            name: { type: String, required: true },
+            displayName: { type: String },
+            description: { type: String },
+          },
+        ],
+        skills: [
+          {
+            _id: false,
+            name: { type: String, required: true },
+            displayName: { type: String },
+            description: { type: String },
+            disableModelInvocation: { type: Boolean, default: false },
+          },
+        ],
+        rules: [
+          {
+            _id: false,
+            name: { type: String, required: true },
+            displayName: { type: String },
+            description: { type: String },
+          },
+        ],
+      },
+      default: undefined,
+    },
   },
   { timestamps: true },
 );

@@ -7,6 +7,7 @@ import { TeamModel } from "../models/team.model.js";
 import { generateUniqueSlug } from "../utils/slug.js";
 import { parseName, parsePreview, countAgents } from "../utils/claude-md-parser.js";
 import { detectEntrySkill } from "../utils/entry-skill-detector.js";
+import { detectClaudeAssets } from "../utils/claude-assets-detector.js";
 import { validateZip } from "./zip-validator.js";
 import { config } from "../config.js";
 import { logger } from "../logger.js";
@@ -103,6 +104,7 @@ export class TeamService {
 
     const agentCount = await countAgents(targetDir);
     const entrySkill = await detectEntrySkill(targetDir);
+    const claudeAssets = await detectClaudeAssets(targetDir);
 
     const team = await TeamModel.create({
       name,
@@ -113,6 +115,7 @@ export class TeamService {
       claudeMdPreview,
       agentCount,
       entrySkill,
+      claudeAssets,
     });
 
     return team as unknown as Team;
@@ -210,6 +213,7 @@ export class TeamService {
 
         const agentCount = await countAgents(targetDir);
         const entrySkill = await detectEntrySkill(targetDir);
+        const claudeAssets = await detectClaudeAssets(targetDir);
 
         const team = await TeamModel.create({
           name,
@@ -220,6 +224,7 @@ export class TeamService {
           claudeMdPreview,
           agentCount,
           entrySkill,
+          claudeAssets,
         });
 
         imported.push(team as unknown as Team);
@@ -305,6 +310,7 @@ export class TeamService {
 
       const agentCount = await countAgents(finalDir);
       const entrySkill = await detectEntrySkill(finalDir);
+      const claudeAssets = await detectClaudeAssets(finalDir);
 
       const team = await TeamModel.create({
         name,
@@ -315,6 +321,7 @@ export class TeamService {
         claudeMdPreview,
         agentCount,
         entrySkill,
+        claudeAssets,
       });
 
       return team as unknown as Team;
@@ -401,6 +408,7 @@ export class TeamService {
 
     const agentCount = await countAgents(localPath);
     const entrySkill = await detectEntrySkill(localPath);
+    const claudeAssets = await detectClaudeAssets(localPath);
 
     const team = await TeamModel.create({
       name,
@@ -411,6 +419,7 @@ export class TeamService {
       claudeMdPreview,
       agentCount,
       entrySkill,
+      claudeAssets,
     });
 
     return team as unknown as Team;

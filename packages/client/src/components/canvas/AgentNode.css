@@ -46,6 +46,50 @@
   padding: 1px 5px;
 }
 
+.agent-node__stats {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background 120ms, border-color 120ms, color 120ms;
+}
+
+.agent-node__stats:hover {
+  background: rgba(200, 255, 0, 0.08);
+  border-color: rgba(200, 255, 0, 0.35);
+  color: var(--color-acid);
+}
+
+.agent-node__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.agent-node__stat-label {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.agent-node__stat-value {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.agent-node__stat-sep {
+  opacity: 0.3;
+}
+
 .agent-node__delete {
   position: absolute;
   top: 4px;

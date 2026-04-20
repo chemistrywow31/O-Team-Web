@@ -43,6 +43,8 @@ interface UIStore {
   reconnectAttempts: number;
   isSyncStale: boolean;
   floatingPreview: FloatingPreviewState | null;
+  /** Workflow node id whose Team internals panel is open, or null when closed. */
+  teamInternalsNodeId: string | null;
   selectNode: (id: string | null) => void;
   setExecutionPanelHeight: (height: number) => void;
   setLibraryPanelWidth: (width: number) => void;
@@ -58,6 +60,8 @@ interface UIStore {
   openFloatingPreview: (file: Pick<FloatingPreviewState, "fileName" | "absolutePath" | "runId" | "filePath">) => void;
   closeFloatingPreview: () => void;
   setFloatingPreviewRect: (rect: Partial<Pick<FloatingPreviewState, "x" | "y" | "width" | "height">>) => void;
+  openTeamInternals: (nodeId: string) => void;
+  closeTeamInternals: () => void;
 }
 
 export const useUIStore = create<UIStore>()((set) => ({
@@ -72,6 +76,7 @@ export const useUIStore = create<UIStore>()((set) => ({
   reconnectAttempts: 0,
   isSyncStale: false,
   floatingPreview: null,
+  teamInternalsNodeId: null,
   selectNode: (id) => set({ selectedNodeId: id }),
   setExecutionPanelHeight: (height) => set({ executionPanelHeight: height }),
   setLibraryPanelWidth: (width) => set({ libraryPanelWidth: width }),
@@ -135,4 +140,6 @@ export const useUIStore = create<UIStore>()((set) => ({
         floatingPreview: { ...state.floatingPreview, ...rect },
       };
     }),
+  openTeamInternals: (nodeId) => set({ teamInternalsNodeId: nodeId }),
+  closeTeamInternals: () => set({ teamInternalsNodeId: null }),
 }));
