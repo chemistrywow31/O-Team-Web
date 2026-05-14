@@ -168,6 +168,12 @@ export class WorkflowService {
     if (!doc) {
       throw new ServiceError("WORKFLOW_NOT_FOUND", "Workflow not found", 404);
     }
+
+    // Disable any schedules bound to this workflow so cron doesn't keep firing
+    // against a phantom workflowId. We soft-disable rather than delete so the
+    // user can see in the UI what was auto-cleared.
+    const { ScheduleService } = await import("./schedule-service.js");
+    await ScheduleService.disableForWorkflow(workflowId);
   }
 
   /**
@@ -279,7 +285,7 @@ export class WorkflowService {
         config: {
           prompt: String(cfg.prompt ?? ""),
           autoProceed: Boolean(cfg.autoProceed ?? false),
-          timeoutSeconds: Number(cfg.timeoutSeconds ?? 1800),
+          timeoutSeconds: Number(cfg.timeoutSeconds ?? 0),
           envOverrides: (cfg.envOverrides as Record<string, string>) ?? {},
           command: "",
           workingDir: "",

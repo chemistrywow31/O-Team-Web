@@ -33,6 +33,12 @@ interface TeamStore {
   batchUploadZips: (files: File[]) => Promise<BatchResult>;
   selectTeam: (id: string | null) => Promise<void>;
   deleteTeam: (id: string) => Promise<void>;
+  /**
+   * Ensure the cached team has `claudeAssets` populated. Fetches detail
+   * (which triggers server-side lazy backfill) and merges the result back
+   * into `teams`. No-op when the team already has claudeAssets cached.
+   */
+  ensureTeamAssets: (id: string) => Promise<void>;
   clearError: () => void;
 }
 
@@ -126,6 +132,28 @@ export const useTeamStore = create<TeamStore>()((set, get) => ({
       const message = err instanceof Error ? err.message : "Failed to batch upload";
       set({ error: message, isLoading: false });
       throw err;
+    }
+  },
+
+  ensureTeamAssets: async (id: string): Promise<void> => {
+    const cached = get().teams.find((t) => t._id === id);
+    const cachedAssets = cached?.claudeAssets;
+    const hasAnyAssets =
+      !!cachedAssets &&
+      (cachedAssets.agents.length > 0 ||
+        cachedAssets.skills.length > 0 ||
+        cachedAssets.rules.length > 0);
+    if (hasAnyAssets) return;
+    try {
+      const detail = await teamsApi.fetchTeamDetail(id);
+      if (!detail.claudeAssets) return;
+      set((state) => ({
+        teams: state.teams.map((t) =>
+          t._id === id ? { ...t, claudeAssets: detail.claudeAssets } : t,
+        ),
+      }));
+    } catch {
+      // Silent — caller can still render without assets
     }
   },
 

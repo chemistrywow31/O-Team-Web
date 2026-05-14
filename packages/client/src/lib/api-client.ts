@@ -111,3 +111,20 @@ export async function apiDelete(path: string): Promise<void> {
   const res = await fetch(`${BASE_URL}${path}`, { method: "DELETE" });
   return handleResponse<void>(res);
 }
+
+/**
+ * Send a PATCH request with a JSON body to the API.
+ *
+ * @param path - API path (e.g., "/schedules/abc123")
+ * @param body - Request body to serialize as JSON
+ * @returns Parsed JSON response body
+ * @throws {ApiError} On non-2xx response
+ */
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return handleResponse<T>(res);
+}

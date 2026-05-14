@@ -19,7 +19,12 @@ interface RunStore {
   isLoading: boolean;
   error: string | null;
 
-  startRun: (workflowId: string, mode?: ExecutionMode, taskName?: string) => Promise<Run>;
+  startRun: (
+    workflowId: string,
+    mode?: ExecutionMode,
+    taskName?: string,
+    initialInput?: string,
+  ) => Promise<Run>;
   clearActiveRun: () => void;
   handleNodeStateUpdate: (event: RunNodeStateEvent) => void;
   handleRunComplete: (event: RunStateEvent) => void;
@@ -79,10 +84,11 @@ export const useRunStore = create<RunStore>()((set, get) => ({
     workflowId: string,
     mode: ExecutionMode = "step-by-step",
     taskName?: string,
+    initialInput?: string,
   ): Promise<Run> => {
     set({ isLoading: true, error: null });
     try {
-      const run = await createRun(workflowId, mode, taskName);
+      const run = await createRun(workflowId, mode, taskName, undefined, undefined, initialInput);
       set({ activeRun: run, isLoading: false });
       return run;
     } catch (err: unknown) {
@@ -121,21 +127,31 @@ export const useRunStore = create<RunStore>()((set, get) => ({
   handleNodeStateUpdate: (event: RunNodeStateEvent): void => {
     // Apply the node patch to both `activeRun` (canvas execution view) and
     // `selectedRun` (history / chain-run detail panel) when their runIds match.
-    const patchNode = (node: Run["nodes"][number]) =>
-      node.id === event.nodeId
-        ? {
-            ...node,
-            state: event.state,
-            ...(event.startedAt !== undefined && {
-              log: { ...node.log, startedAt: new Date(event.startedAt) },
-            }),
-            ...(event.finishedAt !== undefined && {
-              log: { ...node.log, finishedAt: new Date(event.finishedAt) },
-            }),
-            ...(event.costUsd !== undefined && { costUsd: event.costUsd }),
-            ...(event.durationMs !== undefined && { durationMs: event.durationMs }),
-          }
-        : node;
+    const patchNode = (node: Run["nodes"][number]) => {
+      if (node.id !== event.nodeId) return node;
+      const next: Run["nodes"][number] = {
+        ...node,
+        state: event.state,
+        ...(event.startedAt !== undefined && {
+          log: { ...node.log, startedAt: new Date(event.startedAt) },
+        }),
+        ...(event.finishedAt !== undefined && {
+          log: { ...node.log, finishedAt: new Date(event.finishedAt) },
+        }),
+        ...(event.costUsd !== undefined && { costUsd: event.costUsd }),
+        ...(event.durationMs !== undefined && { durationMs: event.durationMs }),
+      };
+      // Surface / clear error metadata based on the transition's direction.
+      if (event.state === "ERROR") {
+        next.errorKind = event.errorKind ?? "GENERIC";
+        next.errorMessage = event.errorMessage;
+      } else if (node.state === "ERROR") {
+        // Leaving ERROR (rerun, skip, resume) — drop stale classification.
+        next.errorKind = undefined;
+        next.errorMessage = undefined;
+      }
+      return next;
+    };
 
     const state = get();
     const patch: Partial<typeof state> = {};

@@ -249,14 +249,14 @@ describe("addNode", () => {
       label: "XYZ Team",
       position: { x: 500, y: 300 },
       config: {
-
         command: "",
         workingDir: "",
         readPaths: [],
         writePaths: [],
         autoProceed: true,
-        timeoutSeconds: 300,
+        timeoutSeconds: 0,
         envOverrides: {},
+        prompt: "",
       },
     });
     expect(useWorkflowStore.getState().isDirty).toBe(true);

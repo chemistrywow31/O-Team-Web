@@ -39,10 +39,12 @@ describe("CancelButton", () => {
     expect(screen.getByText("Cancel")).toBeDefined();
   });
 
-  it("renders when run state is PAUSED", () => {
-    render(<CancelButton runId="run-1" runState="PAUSED" />);
+  it("renders null when run state is PAUSED (paused runs use per-node Rerun/Skip, not cancel)", () => {
+    const { container } = render(
+      <CancelButton runId="run-1" runState="PAUSED" />,
+    );
 
-    expect(screen.getByText("Cancel")).toBeDefined();
+    expect(container.innerHTML).toBe("");
   });
 
   it("renders null when run state is COMPLETE", () => {

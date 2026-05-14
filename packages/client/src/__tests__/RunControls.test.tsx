@@ -155,7 +155,7 @@ describe("RunControls", () => {
     const runBtn = screen.getByTestId("run-btn");
     fireEvent.click(runBtn);
 
-    expect(mockRunStoreState.startRun).toHaveBeenCalledWith("wf-1", "step-by-step", undefined);
+    expect(mockRunStoreState.startRun).toHaveBeenCalledWith("wf-1", "step-by-step", undefined, undefined);
   });
 
   it("clicking Run after selecting Full-Auto calls startRun with full-auto", () => {
@@ -166,7 +166,7 @@ describe("RunControls", () => {
     fireEvent.click(screen.getByTestId("mode-full-auto"));
     fireEvent.click(screen.getByTestId("run-btn"));
 
-    expect(mockRunStoreState.startRun).toHaveBeenCalledWith("wf-1", "full-auto", undefined);
+    expect(mockRunStoreState.startRun).toHaveBeenCalledWith("wf-1", "full-auto", undefined, undefined);
   });
 
   it("renders task name input field", () => {
@@ -187,7 +187,62 @@ describe("RunControls", () => {
     fireEvent.change(taskNameInput, { target: { value: "fix-login-bug" } });
     fireEvent.click(screen.getByTestId("run-btn"));
 
-    expect(mockRunStoreState.startRun).toHaveBeenCalledWith("wf-1", "step-by-step", "fix-login-bug");
+    expect(mockRunStoreState.startRun).toHaveBeenCalledWith(
+      "wf-1",
+      "step-by-step",
+      "fix-login-bug",
+      undefined,
+    );
+  });
+
+  describe("initial prompt input", () => {
+    it("is hidden by default and omits initialInput on run", () => {
+      mockWorkflowStoreState.currentWorkflow = mockWorkflow;
+      render(<RunControls />);
+
+      expect(screen.queryByTestId("initial-input")).toBeNull();
+
+      fireEvent.click(screen.getByTestId("run-btn"));
+      expect(mockRunStoreState.startRun).toHaveBeenCalledWith(
+        "wf-1",
+        "step-by-step",
+        undefined,
+        undefined,
+      );
+    });
+
+    it("passes trimmed initialInput to startRun when user types into it", () => {
+      mockWorkflowStoreState.currentWorkflow = mockWorkflow;
+      render(<RunControls />);
+
+      fireEvent.click(screen.getByTestId("initial-input-toggle"));
+      const textarea = screen.getByTestId("initial-input");
+      fireEvent.change(textarea, { target: { value: "  focus on auth bug   " } });
+      fireEvent.click(screen.getByTestId("run-btn"));
+
+      expect(mockRunStoreState.startRun).toHaveBeenCalledWith(
+        "wf-1",
+        "step-by-step",
+        undefined,
+        "focus on auth bug",
+      );
+    });
+
+    it("omits whitespace-only initialInput", () => {
+      mockWorkflowStoreState.currentWorkflow = mockWorkflow;
+      render(<RunControls />);
+
+      fireEvent.click(screen.getByTestId("initial-input-toggle"));
+      fireEvent.change(screen.getByTestId("initial-input"), { target: { value: "   \n  " } });
+      fireEvent.click(screen.getByTestId("run-btn"));
+
+      expect(mockRunStoreState.startRun).toHaveBeenCalledWith(
+        "wf-1",
+        "step-by-step",
+        undefined,
+        undefined,
+      );
+    });
   });
 
   it("shows 'Starting...' text when isLoading is true", () => {
@@ -197,5 +252,66 @@ describe("RunControls", () => {
     render(<RunControls />);
 
     expect(screen.getByText("Starting...")).toBeTruthy();
+  });
+
+  describe("mode info panel", () => {
+    it("opens and closes via the ℹ️ toggle button", () => {
+      mockWorkflowStoreState.currentWorkflow = mockWorkflow;
+      render(<RunControls />);
+
+      expect(screen.queryByTestId("mode-info-panel")).toBeNull();
+
+      fireEvent.click(screen.getByTestId("mode-info-btn"));
+      expect(screen.getByTestId("mode-info-panel")).toBeTruthy();
+
+      fireEvent.click(screen.getByTestId("mode-info-btn"));
+      expect(screen.queryByTestId("mode-info-panel")).toBeNull();
+    });
+
+    it("closes via its own × button", () => {
+      mockWorkflowStoreState.currentWorkflow = mockWorkflow;
+      render(<RunControls />);
+
+      fireEvent.click(screen.getByTestId("mode-info-btn"));
+      fireEvent.click(screen.getByTestId("mode-info-close-btn"));
+
+      expect(screen.queryByTestId("mode-info-panel")).toBeNull();
+    });
+
+    it("closes on Escape keypress", () => {
+      mockWorkflowStoreState.currentWorkflow = mockWorkflow;
+      render(<RunControls />);
+
+      fireEvent.click(screen.getByTestId("mode-info-btn"));
+      expect(screen.getByTestId("mode-info-panel")).toBeTruthy();
+
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(screen.queryByTestId("mode-info-panel")).toBeNull();
+    });
+
+    it("closes when mousedown lands outside the panel and the toggle button", () => {
+      mockWorkflowStoreState.currentWorkflow = mockWorkflow;
+      render(<RunControls />);
+
+      fireEvent.click(screen.getByTestId("mode-info-btn"));
+      expect(screen.getByTestId("mode-info-panel")).toBeTruthy();
+
+      // fireEvent.mouseDown bubbles to document, which is where the close
+      // handler is attached. Sibling elements (run-btn) are neither the panel
+      // nor the toggle button, so the panel should close.
+      fireEvent.mouseDown(screen.getByTestId("run-btn"));
+
+      expect(screen.queryByTestId("mode-info-panel")).toBeNull();
+    });
+
+    it("stays open when mousedown lands inside the panel", () => {
+      mockWorkflowStoreState.currentWorkflow = mockWorkflow;
+      render(<RunControls />);
+
+      fireEvent.click(screen.getByTestId("mode-info-btn"));
+      fireEvent.mouseDown(screen.getByTestId("mode-info-panel"));
+
+      expect(screen.getByTestId("mode-info-panel")).toBeTruthy();
+    });
   });
 });

@@ -74,12 +74,33 @@
 }
 
 .run-controls__mode-info {
+  position: relative;
   background: var(--color-concrete);
   border-radius: 4px;
-  padding: 8px 12px;
+  padding: 8px 28px 8px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.run-controls__mode-info-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary, #888);
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.run-controls__mode-info-close:hover {
+  color: var(--color-text, #e0e0e0);
+  background: rgba(163, 230, 53, 0.08);
 }
 
 .run-controls__mode-info-item {
@@ -101,6 +122,70 @@
   display: flex;
   flex-direction: column;
   gap: 0;
+}
+
+.run-controls__initial-input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.run-controls__initial-input-toggle {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary, #888);
+  font-family: var(--font-body);
+  font-size: 12px;
+  padding: 2px 4px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: color 0.15s, background 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.run-controls__initial-input-toggle:hover {
+  color: var(--color-text, #e0e0e0);
+  background: rgba(163, 230, 53, 0.08);
+}
+
+.run-controls__initial-input-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-acid, #c8ff00);
+  margin-left: 4px;
+}
+
+.run-controls__initial-input {
+  background: var(--color-asphalt);
+  border: 1px solid var(--color-rust);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+  resize: vertical;
+  min-height: 72px;
+  transition: border-color 0.15s;
+}
+
+.run-controls__initial-input:focus {
+  border-color: var(--color-acid);
+}
+
+.run-controls__initial-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.run-controls__initial-input::placeholder {
+  color: var(--color-text-secondary);
 }
 
 .run-controls__task-name-helper {

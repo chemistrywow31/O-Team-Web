@@ -91,7 +91,7 @@ describe("TeamLibraryPanel", () => {
     render(<TeamLibraryPanel />);
 
     expect(
-      screen.getByText("No teams yet. Import teams from the Teams page.")
+      screen.getByText("No offices yet. Import offices from the Offices page.")
     ).toBeTruthy();
   });
 
@@ -100,7 +100,7 @@ describe("TeamLibraryPanel", () => {
 
     render(<TeamLibraryPanel />);
 
-    const searchInput = screen.getByPlaceholderText("Search teams...");
+    const searchInput = screen.getByPlaceholderText("Search offices...");
     fireEvent.change(searchInput, { target: { value: "alpha" } });
 
     expect(screen.getByText("Alpha Team")).toBeTruthy();
@@ -113,7 +113,7 @@ describe("TeamLibraryPanel", () => {
 
     render(<TeamLibraryPanel />);
 
-    const searchInput = screen.getByPlaceholderText("Search teams...");
+    const searchInput = screen.getByPlaceholderText("Search offices...");
     fireEvent.change(searchInput, { target: { value: "gamma-squad" } });
 
     expect(screen.getByText("Gamma Squad")).toBeTruthy();
@@ -125,10 +125,10 @@ describe("TeamLibraryPanel", () => {
 
     render(<TeamLibraryPanel />);
 
-    const searchInput = screen.getByPlaceholderText("Search teams...");
+    const searchInput = screen.getByPlaceholderText("Search offices...");
     fireEvent.change(searchInput, { target: { value: "nonexistent" } });
 
-    expect(screen.getByText("No teams found")).toBeTruthy();
+    expect(screen.getByText("No offices found")).toBeTruthy();
   });
 
   it("collapse toggle hides team list", () => {
@@ -137,7 +137,7 @@ describe("TeamLibraryPanel", () => {
     render(<TeamLibraryPanel />);
 
     // Initially expanded
-    expect(screen.getByText("Team Library")).toBeTruthy();
+    expect(screen.getByText("Office Library")).toBeTruthy();
     expect(screen.getByText("Alpha Team")).toBeTruthy();
 
     // Click collapse button
@@ -145,7 +145,7 @@ describe("TeamLibraryPanel", () => {
     fireEvent.click(collapseBtn);
 
     // Team list should be hidden
-    expect(screen.queryByText("Team Library")).toBeNull();
+    expect(screen.queryByText("Office Library")).toBeNull();
     expect(screen.queryByText("Alpha Team")).toBeNull();
 
     // Expand button should be visible
@@ -165,7 +165,7 @@ describe("TeamLibraryPanel", () => {
     // Expand
     fireEvent.click(screen.getByLabelText("Expand library"));
     expect(screen.getByText("Alpha Team")).toBeTruthy();
-    expect(screen.getByText("Team Library")).toBeTruthy();
+    expect(screen.getByText("Office Library")).toBeTruthy();
   });
 
   it("calls fetchTeams on mount when teams array is empty", async () => {

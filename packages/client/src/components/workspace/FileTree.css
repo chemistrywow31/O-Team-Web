@@ -21,11 +21,11 @@
 }
 
 .file-tree__node:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--color-secondary-hover);
 }
 
 .file-tree__node--selected {
-  background: rgba(185, 255, 0, 0.15);
+  background: var(--color-surface-warm);
   border-left: 2px solid var(--color-acid, #b9ff00);
 }
 
@@ -48,4 +48,118 @@
 .file-tree__name {
   overflow: hidden;
   text-overflow: ellipsis;
+  flex: 1;
+}
+
+/*
+ * "Open in new tab" affordance.
+ *
+ * Default: a compact, always-visible acid-colored pill with just the icon —
+ * obvious enough to discover on first sight without dominating the row.
+ *
+ * On row hover the pill reveals its label, growing slightly to confirm what
+ * it does. Hovering the pill itself solidifies the fill, providing clear
+ * affordance feedback before click.
+ */
+.file-tree__open-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 0 6px;
+  height: 22px;
+  border-radius: 11px;
+  border: 1px solid var(--color-acid, #b9ff00);
+  color: var(--color-acid, #b9ff00);
+  background: transparent;
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, padding 120ms ease;
+}
+
+.file-tree__open-new-text {
+  line-height: 1;
+  max-width: 0;
+  overflow: hidden;
+  transition: max-width 160ms ease, margin-left 120ms ease;
+}
+
+/* Reveal label when the row is hovered so the icon's intent becomes explicit. */
+.file-tree__node:hover .file-tree__open-new {
+  padding-left: 8px;
+  padding-right: 9px;
+}
+
+.file-tree__node:hover .file-tree__open-new-text {
+  max-width: 120px;
+  margin-left: 2px;
+}
+
+.file-tree__open-new:hover {
+  background: var(--color-acid, #b9ff00);
+  color: var(--color-asphalt, #0d0d0d);
+}
+
+.file-tree__open-new:focus-visible {
+  outline: 2px solid var(--color-acid, #b9ff00);
+  outline-offset: 1px;
+}
+
+.file-tree__open-new:focus-visible .file-tree__open-new-text {
+  max-width: 120px;
+  margin-left: 2px;
+}
+
+/* ── Step-aware top-level rows (workspace ↔ timeline integration) ──────── */
+
+.file-tree__node--step {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-top: 1px solid var(--color-border, transparent);
+}
+
+.file-tree__node--step:first-child {
+  border-top: 0;
+}
+
+.file-tree__node--step .file-tree__icon {
+  color: var(--color-text-secondary);
+}
+
+.file-tree__node--step-active {
+  background: var(--color-surface-warm);
+  box-shadow: inset 3px 0 0 var(--color-acid);
+}
+
+.file-tree__node--step-active .file-tree__step-badge {
+  border-color: var(--color-acid);
+  color: var(--color-acid);
+}
+
+.file-tree__step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
+.file-tree__name--step {
+  font-family: var(--font-body, inherit);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
 }

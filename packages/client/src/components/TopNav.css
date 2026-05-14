@@ -1,0 +1,313 @@
+/* ── TopNav — Pinterest-inspired warm header ────────────────────── */
+
+.topnav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topnav-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: 0 var(--space-lg);
+  background: var(--pin-white);
+  border-bottom: 1px solid var(--pin-sand);
+  z-index: 100;
+}
+
+/* Brand ----------------------------------------------------------------- */
+
+.topnav__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  padding: 6px 10px;
+  border-radius: var(--radius-lg);
+  transition: background 140ms var(--ease-standard);
+}
+
+.topnav__brand:hover {
+  background: var(--pin-fog);
+}
+
+.topnav__brand:focus-visible {
+  outline: 2px solid var(--pin-focus-blue);
+  outline-offset: 2px;
+}
+
+.topnav__brand-mark {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--pin-white);
+  background: var(--pin-red);
+  border-radius: var(--radius-circle);
+}
+
+.topnav__brand-text {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--pin-plum-black);
+}
+
+/* Links ----------------------------------------------------------------- */
+
+.topnav__links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: var(--space-md);
+}
+
+.topnav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--pin-plum-black);
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+  transition: background 140ms var(--ease-standard), color 140ms var(--ease-standard);
+}
+
+.topnav__link svg {
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
+  transition: opacity 140ms var(--ease-standard);
+}
+
+.topnav__link:hover {
+  background: var(--pin-fog);
+  color: var(--pin-plum-black);
+  text-decoration: none;
+}
+
+.topnav__link:hover svg {
+  opacity: 1;
+}
+
+.topnav__link.active,
+.topnav__link--active {
+  color: var(--pin-white);
+  background: var(--pin-plum-black);
+}
+
+.topnav__link.active svg,
+.topnav__link--active svg {
+  opacity: 1;
+}
+
+.topnav__badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-body);
+  line-height: 18px;
+  text-align: center;
+  color: var(--pin-white);
+  background: var(--pin-red);
+  border-radius: var(--radius-pill);
+}
+
+.topnav__link.active .topnav__badge,
+.topnav__link--active .topnav__badge {
+  background: var(--pin-white);
+  color: var(--pin-plum-black);
+}
+
+/* Right cluster --------------------------------------------------------- */
+
+.topnav__right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topnav__palette {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  min-width: 260px;
+  font-size: 14px;
+  color: var(--pin-olive-gray);
+  background: var(--pin-fog);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 140ms var(--ease-standard), border-color 140ms var(--ease-standard);
+}
+
+.topnav__palette:hover {
+  background: var(--pin-sand);
+  color: var(--pin-plum-black);
+}
+
+.topnav__palette svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+}
+
+.topnav__palette-text {
+  flex: 1;
+  text-align: left;
+}
+
+.topnav__palette-kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  background: var(--pin-white);
+  border: 1px solid var(--pin-border-disabled);
+  border-radius: var(--radius-sm);
+  color: var(--pin-olive-gray);
+}
+
+/* Command Palette ------------------------------------------------------- */
+
+.palette {
+  position: fixed;
+  inset: 0;
+  background: rgba(33, 25, 34, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 18vh;
+  z-index: 1000;
+  animation: paletteIn 160ms ease;
+}
+
+@keyframes paletteIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.palette__panel {
+  width: min(640px, 92vw);
+  background: var(--pin-white);
+  border: 1px solid var(--pin-sand);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-overlay);
+  animation: paletteSlide 220ms var(--ease-spring);
+}
+
+@keyframes paletteSlide {
+  from { transform: translateY(-12px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+.palette__input {
+  width: 100%;
+  padding: 18px 22px;
+  font-size: 16px;
+  font-family: var(--font-body);
+  color: var(--pin-plum-black);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--pin-sand);
+  outline: none;
+}
+
+.palette__input::placeholder {
+  color: var(--pin-warm-silver);
+}
+
+.palette__list {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.palette__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--pin-plum-black);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms var(--ease-standard);
+}
+
+.palette__item:hover,
+.palette__item:focus-visible {
+  background: var(--pin-fog);
+  outline: none;
+}
+
+.palette__item-hint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--pin-warm-silver);
+}
+
+.palette__empty {
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--pin-olive-gray);
+  font-size: 14px;
+}
+
+.palette__footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 18px;
+  border-top: 1px solid var(--pin-sand);
+  font-size: 11px;
+  color: var(--pin-warm-silver);
+}
+
+.palette__footer kbd {
+  font-family: var(--font-mono);
+  padding: 1px 6px;
+  background: var(--pin-fog);
+  border: 1px solid var(--pin-border-disabled);
+  border-radius: 4px;
+  margin-right: 4px;
+  color: var(--pin-olive-gray);
+}
+
+/* Responsive: hide search text on narrow screens */
+@media (max-width: 900px) {
+  .topnav__palette {
+    min-width: auto;
+    padding: 10px;
+  }
+  .topnav__palette-text,
+  .topnav__palette-kbd {
+    display: none;
+  }
+  .topnav__link span {
+    display: none;
+  }
+  .topnav__brand-text {
+    display: none;
+  }
+}

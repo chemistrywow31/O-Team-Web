@@ -1,4 +1,4 @@
-import { memo, useState, useCallback } from "react";
+import { memo, useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Handle, Position, useReactFlow } from "@xyflow/react";
 import type { NodeProps } from "@xyflow/react";
@@ -56,7 +56,17 @@ function AgentNodeComponent({ id, data, selected }: NodeProps) {
 
   // Team claude assets counts (agents / skills / rules)
   const team = useTeamStore((s) => s.teams.find((tm) => tm._id === nodeData.teamId));
+  const ensureTeamAssets = useTeamStore((s) => s.ensureTeamAssets);
   const assets = team?.claudeAssets;
+
+  // Trigger lazy backfill when the team has no cached assets yet OR the cache
+  // is empty (legacy teams imported before .claude/ existed on disk).
+  useEffect(() => {
+    if (!team) return;
+    const a = team.claudeAssets;
+    const empty = !a || (a.agents.length === 0 && a.skills.length === 0 && a.rules.length === 0);
+    if (empty) void ensureTeamAssets(team._id);
+  }, [team, ensureTeamAssets]);
   const statCounts: { agents: number; skills: number; rules: number } | null = assets
     ? {
         agents: assets.agents.length,

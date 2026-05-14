@@ -1,0 +1,173 @@
+/* ── Activity Page — Pinterest-inspired ──────────────────────────── */
+
+.activity-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.activity-page__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-sm);
+}
+
+.activity-page__title {
+  font-family: var(--font-heading);
+  font-size: clamp(28px, 3.5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -1.2px;
+  color: var(--pin-plum-black);
+  margin: 0;
+}
+
+.activity-page__summary {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pin-olive-gray);
+}
+
+/* Tabs ------------------------------------------------------------------ */
+
+.activity-page__tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--pin-fog);
+  border-radius: var(--radius-pill);
+  align-self: flex-start;
+}
+
+.activity-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--pin-olive-gray);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 160ms var(--ease-standard);
+}
+
+.activity-tab:hover:not(.activity-tab--active) {
+  color: var(--pin-plum-black);
+  background: var(--pin-sand);
+}
+
+.activity-tab--active {
+  color: var(--pin-white);
+  background: var(--pin-plum-black);
+}
+
+/* Colour variants all collapse to a single Pinterest active style */
+.activity-tab--acid.activity-tab--active,
+.activity-tab--cyan.activity-tab--active,
+.activity-tab--magenta.activity-tab--active {
+  color: var(--pin-white);
+  background: var(--pin-plum-black);
+}
+
+.activity-tab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 7px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--pin-white);
+  background: var(--pin-red);
+  border-radius: var(--radius-pill);
+}
+
+.activity-tab--active .activity-tab__badge {
+  color: var(--pin-plum-black);
+  background: var(--pin-white);
+}
+
+/* Body ------------------------------------------------------------------ */
+
+.activity-page__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  animation: tabBodyIn 180ms var(--ease-spring);
+}
+
+@keyframes tabBodyIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Empty state (shared) ------------------------------------------------- */
+
+.activity-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: var(--space-2xl) var(--space-lg);
+  background: var(--pin-white);
+  border: 1px dashed var(--pin-border-disabled);
+  border-radius: var(--radius-xl);
+  text-align: center;
+}
+
+.activity-empty__icon {
+  font-size: 42px;
+  opacity: 0.55;
+  color: var(--pin-warm-silver);
+}
+
+.activity-empty__title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--pin-plum-black);
+  margin: 0;
+}
+
+.activity-empty__sub {
+  font-size: 14px;
+  color: var(--pin-olive-gray);
+  margin: 0;
+  max-width: 380px;
+}
+
+.activity-empty__cta {
+  margin-top: var(--space-sm);
+  padding: 12px 22px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pin-white);
+  background: var(--pin-red);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 160ms var(--ease-standard), transform 120ms var(--ease-spring);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.activity-empty__cta:hover {
+  background: var(--pin-red-hover);
+  transform: translateY(-1px);
+}

@@ -3,7 +3,8 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background: var(--color-asphalt);
+  background: var(--color-surface);
+  color: var(--color-text);
   overflow: hidden;
 }
 
@@ -35,8 +36,28 @@
   font-size: 12px;
   color: var(--color-acid, #c8ff00);
   padding: 4px 10px;
-  border: 1px solid rgba(200, 255, 0, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
+}
+
+.viewOnCanvasBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--color-acid, #c8ff00);
+  background: var(--color-acid, #c8ff00);
+  color: var(--color-asphalt, #0e0e0e);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: filter 120ms ease;
+}
+
+.viewOnCanvasBtn:hover {
+  filter: brightness(0.95);
 }
 
 .cancelBtn {
@@ -81,7 +102,113 @@
   flex-shrink: 0;
   border-right: 1px solid var(--color-border);
   overflow-y: auto;
-  background: var(--color-asphalt);
+  background: var(--color-surface-muted);
+}
+
+.nodesPaneHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 20px 0;
+}
+
+.nodesPaneTitle {
+  font-family: var(--font-heading, var(--font-mono));
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.nodesPaneHeaderRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nodesPaneCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--color-surface-warm);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.nodesPaneCollapseBtn {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 120ms ease;
+  font-family: inherit;
+}
+
+.nodesPaneCollapseBtn:hover {
+  color: var(--color-text);
+  border-color: var(--color-acid, #c8ff00);
+}
+
+/* Collapsed rail — narrow vertical strip with sideways label */
+.nodesPaneRail {
+  width: 32px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  font-family: inherit;
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  transition: all 120ms ease;
+}
+
+.nodesPaneRail:hover {
+  color: var(--color-text);
+  background: var(--color-surface-warm);
+}
+
+.nodesPaneRailLabel {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-heading, var(--font-mono));
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nodesPaneRailCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--color-surface-warm);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
 }
 
 .rightPane {
@@ -164,7 +291,7 @@
 
 .monitor {
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-asphalt);
+  background: var(--color-surface-muted);
   flex-shrink: 0;
   max-height: 200px;
   overflow-y: auto;

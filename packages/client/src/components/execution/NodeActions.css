@@ -1,19 +1,103 @@
 .node-actions {
   display: flex;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 8px 16px 12px;
   border-top: 1px solid var(--color-rust);
+  flex-wrap: wrap;
 }
 
+/*
+ * Pause-hint banner — surfaces context for first-time users when a node is
+ * waiting on review. Lives just above the action row so the buttons no longer
+ * arrive without explanation. Visual treatment intentionally echoes the error
+ * banner (same paddings, same heading + body split) so the panel feels
+ * coherent rather than retrofitted.
+ */
+.node-actions__pause-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 16px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-acid, #c8ff00);
+  border-radius: 6px;
+  background: rgba(200, 255, 0, 0.08);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.45;
+}
+
+.node-actions__pause-hint-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--color-acid, #c8ff00);
+  color: var(--color-acid, #c8ff00);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.node-actions__pause-hint-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.node-actions__pause-hint-title {
+  font-family: var(--font-heading, var(--font-mono, monospace));
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--color-acid, #c8ff00);
+  font-weight: 700;
+}
+
+.node-actions__pause-hint-body {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+/*
+ * Per-button stack: bold action label on top, mono helper text underneath in a
+ * smaller, calmer size. Keeps the action verb as the dominant target while
+ * giving first-time users an at-a-glance hint about what each button does.
+ */
 .node-actions__btn {
-  padding: 6px 16px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 16px;
   border: 1px solid var(--color-text-secondary);
   border-radius: 4px;
   font-family: var(--font-body, sans-serif);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   transition: all 0.15s ease;
+  min-width: 86px;
+}
+
+.node-actions__btn-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.node-actions__btn-sub {
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  font-weight: 400;
+  opacity: 0.78;
+  text-transform: none;
+  white-space: nowrap;
 }
 
 .node-actions__btn:disabled {
@@ -38,19 +122,7 @@
 }
 
 .node-actions__btn--rerun:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--color-acid, #c8ff00);
-  color: var(--color-acid, #c8ff00);
-}
-
-.node-actions__btn--edit-output {
-  background: transparent;
-  color: var(--color-text, #e0e0e0);
-  border-color: var(--color-text-secondary);
-}
-
-.node-actions__btn--edit-output:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--color-secondary-hover);
   border-color: var(--color-acid, #c8ff00);
   color: var(--color-acid, #c8ff00);
 }
@@ -62,7 +134,7 @@
 }
 
 .node-actions__btn--skip:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--color-secondary-hover);
   border-color: var(--color-text, #e0e0e0);
   color: var(--color-text, #e0e0e0);
 }
@@ -85,7 +157,48 @@
 }
 
 .node-actions__btn--view-prompt:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--color-secondary-hover);
   border-color: var(--color-text, #e0e0e0);
   color: var(--color-text, #e0e0e0);
+}
+
+.node-actions__btn--primary {
+  background: var(--color-acid);
+  color: var(--color-asphalt);
+  border-color: var(--color-acid);
+  font-weight: 700;
+}
+
+.node-actions__btn--primary:hover:not(:disabled) {
+  background: var(--color-acid);
+  opacity: 0.88;
+  color: var(--color-asphalt);
+}
+
+.node-actions__error-banner {
+  background: rgba(255, 0, 128, 0.08);
+  border: 1px solid var(--color-magenta, #ff0080);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  color: var(--color-text, #e0e0e0);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.node-actions__error-banner--overflow {
+  background: rgba(255, 170, 0, 0.08);
+  border-color: var(--color-amber, #ffb300);
+}
+
+.node-actions__error-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.node-actions__error-body {
+  color: var(--color-text-secondary, #b0b0b0);
+  word-break: break-word;
 }

@@ -85,6 +85,18 @@ export function Sidebar(): JSX.Element {
           <polygon points="5 3 19 12 5 21 5 3" />
         </svg>
       </NavLink>
+      <NavLink
+        to="/schedules"
+        className="sidebar-link"
+        aria-label={t("sidebar.schedules")}
+        data-tooltip={t("sidebar.schedules")}
+      >
+        {/* Clock icon for scheduled runs */}
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15 14" />
+        </svg>
+      </NavLink>
       <LanguageSwitcher />
     </nav>
   );

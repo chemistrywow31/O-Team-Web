@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useRunStore } from "../../stores/runStore";
 import { useWorkflowStore } from "../../stores/workflowStore";
@@ -17,17 +17,53 @@ export function RunControls(): JSX.Element {
   const currentWorkflow = useWorkflowStore((s) => s.currentWorkflow);
   const isDirty = useWorkflowStore((s) => s.isDirty);
   const isLoading = useRunStore((s) => s.isLoading);
+  const activeRun = useRunStore((s) => s.activeRun);
   const startRun = useRunStore((s) => s.startRun);
 
   const [selectedMode, setSelectedMode] = useState<ExecutionMode>("step-by-step");
   const [taskName, setTaskName] = useState<string>("");
   const [showModeInfo, setShowModeInfo] = useState<boolean>(false);
+  const [initialInput, setInitialInput] = useState<string>("");
+  const [showInitialInput, setShowInitialInput] = useState<boolean>(false);
 
-  const canRun = !!currentWorkflow && !isDirty && !isLoading;
+  const infoPanelRef = useRef<HTMLDivElement | null>(null);
+  const infoButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  // Close the info panel on Escape and on mousedown outside the panel.
+  // Clicks on the ℹ️ button itself are ignored so it keeps its own toggle
+  // behavior without double-firing (open then immediately re-close).
+  useEffect(() => {
+    if (!showModeInfo) return;
+
+    const handleKey = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") setShowModeInfo(false);
+    };
+    const handleMouseDown = (e: MouseEvent): void => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (infoPanelRef.current?.contains(target)) return;
+      if (infoButtonRef.current?.contains(target)) return;
+      setShowModeInfo(false);
+    };
+
+    document.addEventListener("keydown", handleKey);
+    document.addEventListener("mousedown", handleMouseDown);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener("mousedown", handleMouseDown);
+    };
+  }, [showModeInfo]);
+
+  const canRun = !!currentWorkflow && !isDirty && !isLoading && !activeRun;
 
   const handleRun = (): void => {
     if (!currentWorkflow) return;
-    void startRun(currentWorkflow._id, selectedMode, taskName || undefined);
+    void startRun(
+      currentWorkflow._id,
+      selectedMode,
+      taskName || undefined,
+      initialInput.trim() || undefined,
+    );
   };
 
   return (
@@ -53,6 +89,7 @@ export function RunControls(): JSX.Element {
             </button>
           </div>
           <button
+            ref={infoButtonRef}
             className={`run-controls__info-btn ${showModeInfo ? "run-controls__info-btn--active" : ""}`}
             onClick={() => setShowModeInfo((v) => !v)}
             data-testid="mode-info-btn"
@@ -64,7 +101,22 @@ export function RunControls(): JSX.Element {
           </button>
         </div>
         {showModeInfo && (
-          <div className="run-controls__mode-info" data-testid="mode-info-panel">
+          <div
+            ref={infoPanelRef}
+            className="run-controls__mode-info"
+            data-testid="mode-info-panel"
+            role="dialog"
+            aria-label={t("canvas.modeInfoAriaLabel")}
+          >
+            <button
+              className="run-controls__mode-info-close"
+              onClick={() => setShowModeInfo(false)}
+              type="button"
+              aria-label={t("common.close")}
+              data-testid="mode-info-close-btn"
+            >
+              {"\u2715"}
+            </button>
             <p className="run-controls__mode-info-item">
               <span className="run-controls__mode-info-label">{t("canvas.fullAuto")}:</span>{" "}
               {t("canvas.modeInfoFullAuto")}
@@ -87,6 +139,35 @@ export function RunControls(): JSX.Element {
           disabled={!canRun && !isDirty}
         />
         <p className="run-controls__task-name-helper">{t("canvas.taskNameHelper")}</p>
+      </div>
+      <div className="run-controls__initial-input-section">
+        <button
+          type="button"
+          className="run-controls__initial-input-toggle"
+          onClick={() => setShowInitialInput((v) => !v)}
+          aria-expanded={showInitialInput}
+          data-testid="initial-input-toggle"
+        >
+          {showInitialInput ? "\u25BC" : "\u25B6"}{" "}
+          {t("canvas.initialInputLabel")}
+          {!showInitialInput && initialInput.trim() && (
+            <span className="run-controls__initial-input-dot" aria-hidden="true" />
+          )}
+        </button>
+        {showInitialInput && (
+          <textarea
+            className="run-controls__initial-input"
+            value={initialInput}
+            onChange={(e) => setInitialInput(e.target.value)}
+            placeholder={t("canvas.initialInputPlaceholder")}
+            data-testid="initial-input"
+            rows={4}
+            disabled={!canRun && !isDirty}
+          />
+        )}
+        {showInitialInput && (
+          <p className="run-controls__task-name-helper">{t("canvas.initialInputHelper")}</p>
+        )}
       </div>
       <button
         className="run-controls__run-btn"

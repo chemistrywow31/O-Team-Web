@@ -1,4 +1,4 @@
-import type { NodeState } from "@o-team/shared";
+import type { NodeState, NodeErrorKind } from "@o-team/shared";
 import { RunModel } from "../models/run.model.js";
 import { emitNodeState } from "../socket/run-events.js";
 import { logger } from "../logger.js";
@@ -42,6 +42,12 @@ export interface TransitionMetadata {
   startedAt?: Date;
   finishedAt?: Date;
   errorMessage?: string;
+  /**
+   * Structured classification of why a node errored. Paired with
+   * {@link errorMessage} on ERROR transitions so the UI can tailor the
+   * recovery CTA (e.g. a prominent "resume from here" when context overflowed).
+   */
+  errorKind?: NodeErrorKind;
   approvedBy?: string;
   approvedAt?: Date;
   costUsd?: number;
@@ -87,7 +93,18 @@ export async function transitionNode(
     $set["nodes.$.log.finishedAt"] = metadata.finishedAt;
   }
   if (metadata?.errorMessage) {
+    // Mirror errorMessage onto the node doc so it's queryable alongside
+    // errorKind (log subdoc is legacy; the schema now hosts both on the node).
+    $set["nodes.$.errorMessage"] = metadata.errorMessage;
     $set["nodes.$.log.errorMessage"] = metadata.errorMessage;
+  }
+  if (metadata?.errorKind) {
+    $set["nodes.$.errorKind"] = metadata.errorKind;
+  }
+  // Transitioning OUT of ERROR (rerun, etc.) clears the stale classification.
+  if (toState !== "ERROR" && fromState === "ERROR") {
+    $set["nodes.$.errorKind"] = null;
+    $set["nodes.$.errorMessage"] = null;
   }
   if (metadata?.approvedBy) {
     $set["nodes.$.log.approvedBy"] = metadata.approvedBy;

@@ -1,0 +1,328 @@
+/* ── FilePreviewPage — full-window artifact viewer ──────────────────── */
+
+.file-preview-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.file-preview-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  flex-shrink: 0;
+}
+
+.file-preview-page__title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.file-preview-page__crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  min-width: 0;
+}
+
+.file-preview-page__crumb-link {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+.file-preview-page__crumb-link:hover {
+  color: var(--color-acid, #c8ff00);
+}
+
+.file-preview-page__crumb-sep {
+  opacity: 0.5;
+}
+
+.file-preview-page__crumb-path {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60vw;
+  text-align: left;
+}
+
+.file-preview-page__crumb-path:hover {
+  color: var(--color-text);
+}
+
+.file-preview-page__title {
+  font-family: var(--font-heading, var(--font-mono, monospace));
+  font-size: 22px;
+  letter-spacing: 1px;
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.file-preview-page__meta {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.file-preview-page__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.file-preview-page__action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--color-acid, #c8ff00);
+  background: var(--color-acid, #c8ff00);
+  color: var(--color-asphalt, #0e0e0e);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 120ms ease;
+}
+
+.file-preview-page__action-btn:hover {
+  filter: brightness(0.95);
+}
+
+.file-preview-page__action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.file-preview-page__action-btn--ghost {
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.file-preview-page__action-btn--ghost:hover {
+  border-color: var(--color-text);
+  color: var(--color-text);
+  filter: none;
+}
+
+.file-preview-page__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.file-preview-page__content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.file-preview-page__renderer-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * Make text-heavy renderers (markdown, text, code) breathe — limit prose to a
+ * comfortable reading column when the viewport is wide. Per-format renderers
+ * already have their own internal styles; we just constrain their wrapper.
+ */
+.file-preview-page__renderer-wrap > .markdown-renderer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 48px;
+  width: 100%;
+}
+
+.file-preview-page__renderer-wrap > .text-renderer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  width: 100%;
+}
+
+.file-preview-page__renderer-wrap > .code-renderer {
+  width: 100%;
+}
+
+.file-preview-page__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 64px 32px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 14px;
+}
+
+.file-preview-page__spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-text-secondary);
+  border-top-color: var(--color-acid, #c8ff00);
+  border-radius: 50%;
+  animation: file-preview-page-spin 0.6s linear infinite;
+}
+
+@keyframes file-preview-page-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.file-preview-page__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 32px;
+  color: var(--color-error, #ff4444);
+  font-family: var(--font-mono, monospace);
+  font-size: 14px;
+}
+
+.file-preview-page__error-icon {
+  font-size: 24px;
+}
+
+.file-preview-page__retry {
+  margin-top: 8px;
+  padding: 8px 20px;
+  background: transparent;
+  border: 1px solid var(--color-acid, #c8ff00);
+  color: var(--color-acid, #c8ff00);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.file-preview-page__retry:hover {
+  background: rgba(200, 255, 0, 0.12);
+}
+
+.file-preview-page__truncation-warning {
+  background: rgba(255, 165, 0, 0.15);
+  border-left: 3px solid var(--color-orange, #ffa500);
+  padding: 10px 24px;
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  color: var(--color-orange, #ffa500);
+  flex-shrink: 0;
+}
+
+/*
+ * Editable-output banner — only rendered when the opened file is the output.md
+ * of a node currently in PAUSED_FOR_REVIEW. Mirrors the pause-hint banner from
+ * NodeActions visually so the two surfaces feel like part of the same flow.
+ */
+.file-preview-page__editable-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 32px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-acid, #c8ff00);
+  border-radius: 6px;
+  background: rgba(200, 255, 0, 0.08);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.45;
+}
+
+.file-preview-page__editable-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--color-acid, #c8ff00);
+  color: var(--color-acid, #c8ff00);
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.file-preview-page__editable-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.file-preview-page__editable-title {
+  font-family: var(--font-heading, var(--font-mono, monospace));
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--color-acid, #c8ff00);
+  font-weight: 700;
+}
+
+.file-preview-page__editable-body {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Edit-mode textarea — full-width, monospace, fills the renderer slot. */
+.file-preview-page__editor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1200px;
+  margin: 16px auto;
+  padding: 20px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 13.5px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.file-preview-page__editor:focus {
+  border-color: var(--color-acid, #c8ff00);
+  box-shadow: 0 0 0 3px rgba(200, 255, 0, 0.18);
+}

@@ -1,4 +1,4 @@
-import type { RunState, NodeState } from "./run.js";
+import type { RunState, NodeState, NodeErrorKind } from "./run.js";
 
 export interface RunStateEvent {
   runId: string;
@@ -10,6 +10,8 @@ export interface RunNodeStateEvent {
   nodeId: string;
   state: NodeState;
   errorMessage?: string;
+  /** Structured error kind, paired with {@link errorMessage} when state === "ERROR". */
+  errorKind?: NodeErrorKind;
   startedAt?: string;
   finishedAt?: string;
   costUsd?: number;
@@ -65,6 +67,13 @@ export interface ChatCompleteMessage {
   costUsd: number;
   isError: boolean;
   numTurns: number;
+  /**
+   * Structured error classification derived from the result payload. Absent on
+   * successful runs; `"CONTEXT_OVERFLOW"` when the CLI hits the context limit,
+   * `"GENERIC"` for other failures. The runner persists this on the node so
+   * the UI can render targeted recovery controls.
+   */
+  errorKind?: NodeErrorKind;
 }
 
 /** Lightweight activity update for a node, emitted to run-level room. */

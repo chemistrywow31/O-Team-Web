@@ -1,0 +1,371 @@
+/* ── Unified Import Dialog ──────────────────────────────────────────── */
+
+.unified-import {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 13, 13, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 10vh;
+  z-index: 600;
+  animation: unifiedFadeIn 160ms ease;
+}
+
+@keyframes unifiedFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.unified-import__panel {
+  width: min(620px, 92vw);
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(200, 255, 0, 0.12),
+    0 0 40px rgba(200, 255, 0, 0.08);
+  animation: unifiedSlide 220ms var(--ease-spring);
+}
+
+@keyframes unifiedSlide {
+  from { transform: translateY(-12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.unified-import__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.unified-import__title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--color-text);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.unified-import__sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.unified-import__close {
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.unified-import__close:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Dropzone ------------------------------------------------------------- */
+
+.unified-import__dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 20px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px dashed var(--color-rust);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 140ms ease;
+  color: var(--color-text-secondary);
+}
+
+.unified-import__dropzone:hover {
+  border-color: rgba(200, 255, 0, 0.5);
+  background: rgba(200, 255, 0, 0.03);
+  color: var(--color-text);
+}
+
+.unified-import__dropzone--over {
+  border-color: var(--color-acid);
+  background: rgba(200, 255, 0, 0.08);
+  color: var(--color-acid);
+  box-shadow: 0 0 20px rgba(200, 255, 0, 0.2);
+}
+
+.unified-import__dropzone--has-files {
+  background: rgba(200, 255, 0, 0.05);
+  border-color: rgba(200, 255, 0, 0.4);
+  border-style: solid;
+  cursor: default;
+}
+
+.unified-import__dropzone svg {
+  width: 32px;
+  height: 32px;
+}
+
+.unified-import__dropzone-text {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.unified-import__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.unified-import__file-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: rgba(200, 255, 0, 0.1);
+  border: 1px solid rgba(200, 255, 0, 0.3);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-acid);
+}
+
+.unified-import__clear {
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--color-rust);
+  border-radius: 999px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 120ms ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.unified-import__clear:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-secondary);
+}
+
+/* Or divider ----------------------------------------------------------- */
+
+.unified-import__or {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 0;
+  position: relative;
+}
+
+.unified-import__or::before,
+.unified-import__or::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: calc(50% - 30px);
+  height: 1px;
+  background: var(--color-rust);
+}
+
+.unified-import__or::before { left: 0; }
+.unified-import__or::after { right: 0; }
+
+/* Field ---------------------------------------------------------------- */
+
+.unified-import__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unified-import__field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.unified-import__textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--color-rust);
+  border-radius: 8px;
+  outline: none;
+  resize: vertical;
+  min-height: 72px;
+  transition: all 120ms ease;
+}
+
+.unified-import__textarea:focus {
+  border-color: var(--color-acid);
+  box-shadow: 0 0 0 3px rgba(200, 255, 0, 0.1);
+}
+
+/* Detection pill ------------------------------------------------------- */
+
+.unified-import__detection {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-rust);
+  border-radius: 8px;
+}
+
+.unified-import__detection-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color-text-secondary);
+}
+
+.unified-import__detection-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.unified-import__detection-pill--none {
+  color: var(--color-text-secondary);
+  background: transparent;
+  border-color: var(--color-rust);
+}
+
+.unified-import__detection-pill--zip {
+  color: var(--color-acid);
+  background: rgba(200, 255, 0, 0.08);
+  border-color: rgba(200, 255, 0, 0.3);
+}
+
+.unified-import__detection-pill--git {
+  color: var(--color-cyan);
+  background: rgba(0, 229, 255, 0.08);
+  border-color: rgba(0, 229, 255, 0.3);
+}
+
+.unified-import__detection-pill--local,
+.unified-import__detection-pill--batch-local {
+  color: var(--color-orange);
+  background: rgba(255, 107, 0, 0.08);
+  border-color: rgba(255, 107, 0, 0.3);
+}
+
+/* Error + batch result -------------------------------------------------- */
+
+.unified-import__error {
+  padding: 10px 12px;
+  background: rgba(255, 45, 120, 0.08);
+  border: 1px solid rgba(255, 45, 120, 0.3);
+  border-radius: 8px;
+  color: var(--color-magenta);
+  font-size: 12px;
+}
+
+.unified-import__batch-result {
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--color-rust);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.unified-import__batch-errors-head {
+  color: var(--color-orange);
+  margin-top: 6px;
+}
+
+.unified-import__batch-errors {
+  margin: 6px 0 0 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* Actions -------------------------------------------------------------- */
+
+.unified-import__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.unified-import__btn {
+  padding: 8px 18px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 140ms var(--ease-spring);
+  border: 1px solid transparent;
+}
+
+.unified-import__btn--ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: var(--color-rust);
+}
+
+.unified-import__btn--ghost:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-secondary);
+}
+
+.unified-import__btn--primary {
+  color: var(--color-asphalt);
+  background: var(--color-acid);
+  border-color: var(--color-acid);
+  box-shadow: var(--glow-acid);
+}
+
+.unified-import__btn--primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px rgba(200, 255, 0, 0.5);
+}
+
+.unified-import__btn--primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  background: var(--color-rust);
+  color: var(--color-text-secondary);
+  border-color: var(--color-rust);
+}

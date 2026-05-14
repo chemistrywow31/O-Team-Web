@@ -125,13 +125,14 @@
 .markdown-renderer code {
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--color-surface-muted);
   padding: 2px 6px;
   border-radius: 3px;
 }
 
 .markdown-renderer pre {
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border-subtle);
   border-radius: 6px;
   overflow-x: auto;
   margin: 16px 0;
@@ -150,13 +151,13 @@
 
 .markdown-renderer th,
 .markdown-renderer td {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--color-border-subtle);
   padding: 8px 12px;
   text-align: left;
 }
 
 .markdown-renderer th {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--color-surface-muted);
   font-weight: 600;
 }
 
@@ -322,10 +323,10 @@
 }
 
 .csv-renderer__table th {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--color-surface-muted);
   padding: 6px 12px;
   text-align: left;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+  border-bottom: 2px solid var(--color-border);
   position: sticky;
   top: 0;
   font-weight: 600;
@@ -333,11 +334,11 @@
 
 .csv-renderer__table td {
   padding: 4px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .csv-renderer__table tr:hover td {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--color-secondary-hover);
 }
 
 .csv-renderer__truncation {

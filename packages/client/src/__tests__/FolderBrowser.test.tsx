@@ -217,4 +217,159 @@ describe("FolderBrowser", () => {
       expect(screen.getByText("Permission denied")).toBeTruthy();
     });
   });
+
+  it("filters current-level entries by case-insensitive substring", async () => {
+    const onSelect = vi.fn();
+    render(<FolderBrowser onSelect={onSelect} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("wrk")).toBeTruthy();
+    });
+
+    const filterInput = screen.getByPlaceholderText("Filter folders...");
+    fireEvent.change(filterInput, { target: { value: "DOC" } });
+
+    expect(screen.queryByText("wrk")).toBeNull();
+    expect(screen.getByText("docs")).toBeTruthy();
+  });
+
+  it("shows a no-match message when filter excludes every entry", async () => {
+    const onSelect = vi.fn();
+    render(<FolderBrowser onSelect={onSelect} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("wrk")).toBeTruthy();
+    });
+
+    const filterInput = screen.getByPlaceholderText("Filter folders...");
+    fireEvent.change(filterInput, { target: { value: "zzz-nothing" } });
+
+    expect(screen.getByText("No folders match the filter")).toBeTruthy();
+  });
+
+  it("clears the filter via the clear button", async () => {
+    const onSelect = vi.fn();
+    render(<FolderBrowser onSelect={onSelect} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("wrk")).toBeTruthy();
+    });
+
+    const filterInput = screen.getByPlaceholderText("Filter folders...") as HTMLInputElement;
+    fireEvent.change(filterInput, { target: { value: "docs" } });
+    expect(screen.queryByText("wrk")).toBeNull();
+
+    fireEvent.click(screen.getByLabelText("Clear filter"));
+    expect(filterInput.value).toBe("");
+    expect(screen.getByText("wrk")).toBeTruthy();
+  });
+
+  it("renders recent folders, selects and navigates when a chip is clicked", async () => {
+    const wrkAlphaResponse: FsBrowseResponse = {
+      currentPath: "/Users/wow/wrk/alpha",
+      entries: [{ name: "src", path: "/Users/wow/wrk/alpha/src", hasChildren: false }],
+    };
+
+    mockFetchDirectories
+      .mockResolvedValueOnce(homeResponse)
+      .mockResolvedValueOnce(wrkAlphaResponse);
+
+    const onSelect = vi.fn();
+    render(
+      <FolderBrowser
+        onSelect={onSelect}
+        recentFolders={["/Users/wow/wrk/alpha", "/Users/wow/docs"]}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("wrk")).toBeTruthy();
+    });
+
+    // Chip labels show the last path segment
+    expect(screen.getByText("alpha")).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("alpha"));
+    });
+
+    // The chip click both selects the path and navigates into it so the
+    // user can continue drilling deeper or climbing breadcrumbs to refine.
+    expect(onSelect).toHaveBeenCalledWith("/Users/wow/wrk/alpha");
+    expect(mockFetchDirectories).toHaveBeenCalledWith("/Users/wow/wrk/alpha");
+
+    await waitFor(() => {
+      expect(screen.getByText("src")).toBeTruthy();
+    });
+
+    // After navigating into the recent folder, user can still pick a child
+    // to refine the selection downward.
+    fireEvent.click(screen.getByText("src"));
+    expect(onSelect).toHaveBeenLastCalledWith("/Users/wow/wrk/alpha/src");
+  });
+
+  it("filter reveals a matching descendant inside an expanded branch", async () => {
+    mockFetchDirectories
+      .mockResolvedValueOnce(homeResponse)
+      .mockResolvedValueOnce(wrkResponse);
+
+    const onSelect = vi.fn();
+    render(<FolderBrowser onSelect={onSelect} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("wrk")).toBeTruthy();
+    });
+
+    // Expand wrk so its children are loaded into the tree cache.
+    const expandBtn = screen.getByLabelText("Expand wrk");
+    await act(async () => {
+      fireEvent.click(expandBtn);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("project-a")).toBeTruthy();
+    });
+
+    // Collapse wrk again — the filter should re-reveal it via auto-expand
+    // because one of its loaded children matches the query.
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText("Collapse wrk"));
+    });
+    expect(screen.queryByText("project-a")).toBeNull();
+
+    const filterInput = screen.getByPlaceholderText("Filter folders...");
+    fireEvent.change(filterInput, { target: { value: "project-a" } });
+
+    // Ancestor re-surfaces with the matching descendant underneath.
+    expect(screen.getByText("wrk")).toBeTruthy();
+    expect(screen.getByText("project-a")).toBeTruthy();
+    // Non-matching sibling at the deeper level stays hidden.
+    expect(screen.queryByText("project-b")).toBeNull();
+    // Top-level sibling with no matching descendants also stays hidden.
+    expect(screen.queryByText("docs")).toBeNull();
+  });
+
+  it("calls onRemoveRecent when the chip remove button is clicked", async () => {
+    const onSelect = vi.fn();
+    const onRemoveRecent = vi.fn();
+
+    render(
+      <FolderBrowser
+        onSelect={onSelect}
+        recentFolders={["/Users/wow/wrk/alpha"]}
+        onRemoveRecent={onRemoveRecent}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("wrk")).toBeTruthy();
+    });
+
+    const removeBtn = screen.getByLabelText(
+      "Remove /Users/wow/wrk/alpha from recent folders",
+    );
+    fireEvent.click(removeBtn);
+
+    expect(onRemoveRecent).toHaveBeenCalledWith("/Users/wow/wrk/alpha");
+  });
 });

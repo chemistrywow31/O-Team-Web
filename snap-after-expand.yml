@@ -1,0 +1,238 @@
+- generic [ref=e3]:
+  - banner "Main navigation" [ref=e4]:
+    - button "O-Team" [ref=e5] [cursor=pointer]:
+      - generic [ref=e6]: O
+      - generic [ref=e7]: O-Team
+    - navigation "Primary" [ref=e8]:
+      - link "首頁" [ref=e9] [cursor=pointer]:
+        - /url: /
+        - img [ref=e10]
+        - generic [ref=e12]: 首頁
+      - link "工作流" [ref=e13] [cursor=pointer]:
+        - /url: /w
+        - img [ref=e14]
+        - generic [ref=e19]: 工作流
+      - link "動態 2" [ref=e20] [cursor=pointer]:
+        - /url: /activity
+        - img [ref=e21]
+        - generic [ref=e23]: 動態
+        - generic [ref=e24]: "2"
+    - generic [ref=e25]:
+      - button "搜尋與快捷指令" [ref=e26] [cursor=pointer]:
+        - img [ref=e27]
+        - generic [ref=e30]: 搜尋與快捷指令
+        - generic [ref=e31]: ⌘K
+      - 'button "Theme: Pinterest" [ref=e33] [cursor=pointer]':
+        - generic [ref=e38]: Pinterest
+        - img [ref=e39]
+      - radiogroup "Language" [ref=e41]:
+        - radio "EN" [ref=e42] [cursor=pointer]
+        - radio "中" [checked] [ref=e43] [cursor=pointer]
+  - main [ref=e44]:
+    - generic [ref=e45]:
+      - generic [ref=e46]:
+        - heading "動態" [level=1] [ref=e47]
+        - generic [ref=e48]: 2 個執行中 · 共 15 筆紀錄
+      - navigation "Activity sections" [ref=e49]:
+        - button "執行中 2" [ref=e50] [cursor=pointer]:
+          - generic [ref=e51]: 執行中
+          - generic [ref=e52]: "2"
+        - button "歷史" [ref=e53] [cursor=pointer]:
+          - generic [ref=e54]: 歷史
+        - button "排程" [ref=e55] [cursor=pointer]:
+          - generic [ref=e56]: 排程
+      - generic [ref=e58]:
+        - tablist [ref=e59]:
+          - tab "activity.filterAll" [selected] [ref=e60] [cursor=pointer]
+          - tab "activity.filterComplete" [ref=e61] [cursor=pointer]
+          - tab "activity.filterFailed" [ref=e62] [cursor=pointer]
+          - tab "activity.filterCancelled" [ref=e63] [cursor=pointer]
+        - generic [ref=e64]:
+          - generic [ref=e65]:
+            - generic [ref=e66]:
+              - generic [ref=e67]: 2026-04-25
+              - generic [ref=e68]: 6 · 筆執行
+            - list [ref=e69]:
+              - listitem [ref=e70]:
+                - button "COMPLETE test p 下午04:29 31m 22s" [ref=e71] [cursor=pointer]:
+                  - img "COMPLETE" [ref=e72]: ✓
+                  - generic [ref=e73]: test p
+                  - generic [ref=e74]: 下午04:29
+                  - generic [ref=e75]: 31m 22s
+              - listitem [ref=e76]:
+                - button "COMPLETE test p 下午03:57 2m 41s" [ref=e77] [cursor=pointer]:
+                  - img "COMPLETE" [ref=e78]: ✓
+                  - generic [ref=e79]: test p
+                  - generic [ref=e80]: 下午03:57
+                  - generic [ref=e81]: 2m 41s
+              - listitem [ref=e82]:
+                - button "COMPLETE test p 下午03:55 1m 39s" [ref=e83] [cursor=pointer]:
+                  - img "COMPLETE" [ref=e84]: ✓
+                  - generic [ref=e85]: test p
+                  - generic [ref=e86]: 下午03:55
+                  - generic [ref=e87]: 1m 39s
+              - listitem [ref=e88]:
+                - button "PAUSED test p — 1h 15m" [ref=e89] [cursor=pointer]:
+                  - img "PAUSED" [ref=e90]: ⏸
+                  - generic [ref=e91]: test p
+                  - generic [ref=e92]: —
+                  - generic [ref=e93]: 1h 15m
+              - listitem [ref=e94]:
+                - button "RUNNING 產品分析調查 — 2h 44m" [ref=e95] [cursor=pointer]:
+                  - img "RUNNING" [ref=e96]: ●
+                  - generic [ref=e97]: 產品分析調查
+                  - generic [ref=e98]: —
+                  - generic [ref=e99]: 2h 44m
+              - listitem [ref=e100]:
+                - button "CANCELLED E2E Workflow vasuf 下午01:21 5m 25s" [ref=e101] [cursor=pointer]:
+                  - img "CANCELLED" [ref=e102]: ⊘
+                  - generic [ref=e103]: E2E Workflow vasuf
+                  - generic [ref=e104]: 下午01:21
+                  - generic [ref=e105]: 5m 25s
+          - generic [ref=e106]:
+            - generic [ref=e107]:
+              - generic [ref=e108]: 2026-04-20
+              - generic [ref=e109]: 4 · 筆執行
+            - list [ref=e110]:
+              - listitem [ref=e111]:
+                - button "CANCELLED 產品分析調查 上午01:23 53s" [ref=e112] [cursor=pointer]:
+                  - img "CANCELLED" [ref=e113]: ⊘
+                  - generic [ref=e114]: 產品分析調查
+                  - generic [ref=e115]: 上午01:23
+                  - generic [ref=e116]: 53s
+              - listitem [ref=e117]:
+                - button "CANCELLED E2E Workflow pgz4o 下午11:58 0s" [ref=e118] [cursor=pointer]:
+                  - img "CANCELLED" [ref=e119]: ⊘
+                  - generic [ref=e120]: E2E Workflow pgz4o
+                  - generic [ref=e121]: 下午11:58
+                  - generic [ref=e122]: 0s
+              - listitem [ref=e123]:
+                - button "CANCELLED E2E Workflow uyvnw 下午11:57 0s" [ref=e124] [cursor=pointer]:
+                  - img "CANCELLED" [ref=e125]: ⊘
+                  - generic [ref=e126]: E2E Workflow uyvnw
+                  - generic [ref=e127]: 下午11:57
+                  - generic [ref=e128]: 0s
+              - listitem [ref=e129]:
+                - button "CANCELLED 產品技術評估 下午11:04 29h 24m" [ref=e130] [cursor=pointer]:
+                  - img "CANCELLED" [ref=e131]: ⊘
+                  - generic [ref=e132]: 產品技術評估
+                  - generic [ref=e133]: 下午11:04
+                  - generic [ref=e134]: 29h 24m
+          - generic [ref=e135]:
+            - generic [ref=e136]:
+              - generic [ref=e137]: 2026-04-19
+              - generic [ref=e138]: 2 · 筆執行
+            - list [ref=e139]:
+              - listitem [ref=e140]:
+                - button "CANCELLED 產品調研 下午02:19 33s" [ref=e141] [cursor=pointer]:
+                  - img "CANCELLED" [ref=e142]: ⊘
+                  - generic [ref=e143]: 產品調研
+                  - generic [ref=e144]: 下午02:19
+                  - generic [ref=e145]: 33s
+              - listitem [ref=e146]:
+                - button "CANCELLED 產品調研 下午12:44 8s" [ref=e147] [cursor=pointer]:
+                  - img "CANCELLED" [ref=e148]: ⊘
+                  - generic [ref=e149]: 產品調研
+                  - generic [ref=e150]: 下午12:44
+                  - generic [ref=e151]: 8s
+          - generic [ref=e152]:
+            - generic [ref=e153]:
+              - generic [ref=e154]: 2026-04-18
+              - generic [ref=e155]: 3 · 筆執行
+            - list [ref=e156]:
+              - listitem [ref=e157]:
+                - button "COMPLETE Quick Analysis 上午12:27 3m 53s" [ref=e158] [cursor=pointer]:
+                  - img "COMPLETE" [ref=e159]: ✓
+                  - generic [ref=e160]: Quick Analysis
+                  - generic [ref=e161]: 上午12:27
+                  - generic [ref=e162]: 3m 53s
+              - listitem [ref=e163]:
+                - button "COMPLETE Quick Analysis 上午12:12 3m 53s" [ref=e164] [cursor=pointer]:
+                  - img "COMPLETE" [ref=e165]: ✓
+                  - generic [ref=e166]: Quick Analysis
+                  - generic [ref=e167]: 上午12:12
+                  - generic [ref=e168]: 3m 53s
+              - listitem [ref=e169]:
+                - button "COMPLETE Quick Analysis 下午11:54 3m 35s" [ref=e170] [cursor=pointer]:
+                  - img "COMPLETE" [ref=e171]: ✓
+                  - generic [ref=e172]: Quick Analysis
+                  - generic [ref=e173]: 下午11:54
+                  - generic [ref=e174]: 3m 35s
+      - dialog "執行細節" [ref=e175]:
+        - complementary [ref=e176]:
+          - generic [ref=e177]:
+            - generic [ref=e178]: 執行細節
+            - generic [ref=e179]:
+              - button "最大化" [ref=e180] [cursor=pointer]:
+                - img [ref=e181]
+              - button "關閉" [ref=e183] [cursor=pointer]: ×
+          - generic [ref=e185]:
+            - generic [ref=e186]:
+              - generic [ref=e188]:
+                - heading "2026-04-25-007" [level=2] [ref=e189]
+                - generic [ref=e190]: test p
+                - generic [ref=e191]:
+                  - img "COMPLETE" [ref=e192]: ✓
+                  - generic [ref=e193]: COMPLETE
+                - generic [ref=e194]:
+                  - generic [ref=e195]: 持續時間
+                  - generic [ref=e196]: 31m 22s
+                  - generic [ref=e197]: 建立
+                  - generic [ref=e198]: 2026/4/25 下午3:57:59
+                  - generic [ref=e199]: 開始
+                  - generic [ref=e200]: 2026/4/25 下午3:57:59
+                  - generic [ref=e201]: 結束
+                  - generic [ref=e202]: 2026/4/25 下午4:29:21
+                - generic [ref=e204]: 從 2026-04-25-006 @ 節點 1 繼續
+              - button "刪除執行" [ref=e206] [cursor=pointer]
+            - generic [ref=e207]:
+              - complementary "執行節點" [ref=e208]:
+                - generic [ref=e209]:
+                  - generic [ref=e210]: 執行流程
+                  - generic [ref=e211]:
+                    - generic [ref=e212]: "2"
+                    - button "收合執行流程" [ref=e213] [cursor=pointer]:
+                      - img [ref=e214]
+                - list "執行流程" [ref=e216]:
+                  - 'button "步驟 1: 擷取重點" [ref=e217] [cursor=pointer]':
+                    - generic [ref=e219]: "1"
+                    - generic [ref=e221]:
+                      - generic [ref=e222]:
+                        - img "COMPLETE" [ref=e223]: ✓
+                        - generic [ref=e224]: 步驟 1
+                        - generic [ref=e225]: 擷取重點
+                      - generic [ref=e226]:
+                        - generic [ref=e227]: 56s
+                        - button "從這裡繼續" [ref=e228]
+                  - 'button "步驟 2: 重點總結" [pressed] [ref=e229] [cursor=pointer]':
+                    - generic [ref=e231]: "2"
+                    - generic [ref=e232]:
+                      - generic [ref=e233]:
+                        - img "COMPLETE" [ref=e234]: ✓
+                        - generic [ref=e235]: 步驟 2
+                        - generic [ref=e236]: 重點總結
+                      - generic [ref=e237]:
+                        - generic [ref=e238]: 41s
+                        - button "從這裡繼續" [ref=e239]
+              - generic [ref=e240]:
+                - generic [ref=e241]:
+                  - generic [ref=e242]:
+                    - button "對話" [ref=e243] [cursor=pointer]
+                    - button "工作區" [ref=e244] [cursor=pointer]
+                  - generic [ref=e245]: 重點總結
+                - generic [ref=e253]:
+                  - generic [ref=e254]:
+                    - generic [ref=e255]:
+                      - generic [ref=e256]: 檔案
+                      - button "收合檔案列表" [ref=e257] [cursor=pointer]:
+                        - img [ref=e258]
+                    - tree [ref=e260]:
+                      - treeitem "▸ 擷取重點" [ref=e261] [cursor=pointer]:
+                        - generic [ref=e262]: ▸
+                        - generic [ref=e263]: "1"
+                        - generic [ref=e264]: 擷取重點
+                      - treeitem "▸ 重點總結" [ref=e275] [cursor=pointer]:
+                        - generic [ref=e266]: ▸
+                        - generic [ref=e267]: "2"
+                        - generic [ref=e268]: 重點總結
+                  - generic [ref=e274]: 選擇檔案以預覽

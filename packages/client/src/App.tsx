@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
-import { Sidebar } from "./components/Sidebar";
+import { TopNav } from "./components/TopNav";
 import { DisconnectionBanner } from "./components/DisconnectionBanner";
 import { ToastContainer } from "./components/ui/ToastContainer";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -25,7 +25,7 @@ export function App() {
   return (
     <div className="app-layout">
       <DisconnectionBanner />
-      <Sidebar />
+      <TopNav />
       <main className="app-main">
         <ErrorBoundary>
           <Outlet />

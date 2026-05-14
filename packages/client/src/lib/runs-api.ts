@@ -24,6 +24,7 @@ export async function createRun(
   taskName?: string,
   resumeFromRunId?: string,
   startNodeIndex?: number,
+  initialInput?: string,
 ): Promise<Run> {
   const res = await apiPost<RunResponse>("/runs", {
     workflowId,
@@ -31,6 +32,7 @@ export async function createRun(
     ...(taskName ? { taskName } : {}),
     ...(resumeFromRunId ? { resumeFromRunId } : {}),
     ...(startNodeIndex !== undefined ? { startNodeIndex } : {}),
+    ...(initialInput && initialInput.trim() ? { initialInput: initialInput.trim() } : {}),
   });
   return res.run;
 }

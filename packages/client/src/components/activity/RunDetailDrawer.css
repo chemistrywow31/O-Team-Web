@@ -1,0 +1,108 @@
+/* ── Run Detail Drawer ──────────────────────────────────────────────── */
+
+.run-drawer {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 13, 13, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 500;
+  display: flex;
+  justify-content: flex-end;
+  animation: drawerBackdropIn 160ms ease;
+}
+
+@keyframes drawerBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.run-drawer__panel {
+  /*
+   * Default: roomy panel that fills most of the viewport so handoff text,
+   * code, and markdown have space to breathe. Falls back gracefully on
+   * narrow screens. Use the maximize button to push to full width.
+   */
+  width: min(1400px, 96vw);
+  height: 100%;
+  background: var(--color-bg);
+  border-left: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-overlay);
+  animation: drawerSlide 220ms var(--ease-spring);
+  transition: width 200ms var(--ease-spring, ease);
+}
+
+.run-drawer__panel--max {
+  width: 100%;
+}
+
+@keyframes drawerSlide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.run-drawer__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  flex-shrink: 0;
+}
+
+.run-drawer__title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--color-text);
+  text-transform: uppercase;
+}
+
+.run-drawer__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.run-drawer__icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--color-text-secondary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 120ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+}
+
+.run-drawer__icon-btn:hover {
+  background: var(--color-secondary-hover);
+  color: var(--color-text);
+}
+
+.run-drawer__close {
+  font-size: 20px;
+}
+
+.run-drawer__body {
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* RunDetailPanel already has its own layout — just let it fill */
+.run-drawer__body > * {
+  flex: 1;
+  min-height: 0;
+}

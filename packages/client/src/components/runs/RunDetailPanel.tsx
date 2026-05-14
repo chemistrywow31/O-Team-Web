@@ -39,6 +39,7 @@ export function RunDetailPanel({ runId }: RunDetailPanelProps): JSX.Element {
   const [confirmAction, setConfirmAction] = useState<null | "delete" | "cancel" | "resume">(null);
   const [resumeNodeIndex, setResumeNodeIndex] = useState<number | null>(null);
   const [rightTab, setRightTab] = useState<"chat" | "workspace">("chat");
+  const [nodesPaneCollapsed, setNodesPaneCollapsed] = useState(false);
 
   useEffect(() => {
     void useRunStore.getState().selectRun(runId);
@@ -104,7 +105,11 @@ export function RunDetailPanel({ runId }: RunDetailPanelProps): JSX.Element {
     return <div className={styles.notFound}>{t("runs.runNotFound")}</div>;
   }
 
-  const isActive = selectedRun.state === "RUNNING" || selectedRun.state === "PAUSED";
+  // Cancel is only meaningful while something is actively running.
+  // PAUSED runs are managed via per-node actions (Rerun/Skip) or by deleting
+  // the run from history — surfacing "Cancel" on a paused run looks like a
+  // bug ("why can I cancel a job that's already stopped?").
+  const isActive = selectedRun.state === "RUNNING";
   const isTerminal = ["COMPLETE", "ERROR", "CANCELLED"].includes(selectedRun.state);
   const isRunning = selectedRun.state === "RUNNING";
   const isLastNode =
@@ -196,6 +201,34 @@ export function RunDetailPanel({ runId }: RunDetailPanelProps): JSX.Element {
               {t("execution.totalCost", { cost: totalCostDisplay })}
             </span>
           )}
+          {selectedRun.workflowId && (
+            <button
+              className={styles.viewOnCanvasBtn}
+              onClick={() => {
+                useRunStore.getState().setActiveRun(selectedRun);
+                navigate(`/w/${selectedRun.workflowId}`);
+              }}
+              type="button"
+              data-testid="run-view-on-canvas-btn"
+              title={
+                isActive
+                  ? t("runs.viewOnCanvasLiveHint")
+                  : t("runs.viewOnCanvasReplayHint")
+              }
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M2 4h4v4H2zM10 4h4v4h-4zM6 6h4M2 12h4v2H2zM10 12h4v2h-4zM4 8v4M12 8v4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {t("runs.viewOnCanvas")}
+            </button>
+          )}
           {isActive && (
             <button
               className={styles.cancelBtn}
@@ -220,16 +253,71 @@ export function RunDetailPanel({ runId }: RunDetailPanelProps): JSX.Element {
       </div>
 
       <div className={styles.body}>
-        <aside className={styles.nodesPane} aria-label={t("runs.nodesLabel")}>
-          <NodeStateList
-            nodes={selectedRun.nodes}
-            onResumeFromNode={
-              isTerminal && selectedRun.workflowId ? handleResumeFromNode : undefined
-            }
-            selectedNodeId={selectedNodeId}
-            onSelectNode={selectNode}
-          />
-        </aside>
+        {nodesPaneCollapsed ? (
+          <button
+            type="button"
+            className={styles.nodesPaneRail}
+            onClick={() => setNodesPaneCollapsed(false)}
+            aria-label={t("runs.expandNodesPane")}
+            title={t("runs.expandNodesPane")}
+            data-testid="run-detail-nodes-expand"
+          >
+            <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M6 3l5 5-5 5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className={styles.nodesPaneRailLabel}>
+              {t("runs.executionFlow")}
+            </span>
+            <span className={styles.nodesPaneRailCount}>
+              {selectedRun.nodes.length}
+            </span>
+          </button>
+        ) : (
+          <aside className={styles.nodesPane} aria-label={t("runs.nodesLabel")}>
+            <div className={styles.nodesPaneHeader}>
+              <span className={styles.nodesPaneTitle}>{t("runs.executionFlow")}</span>
+              <div className={styles.nodesPaneHeaderRight}>
+                <span className={styles.nodesPaneCount}>
+                  {selectedRun.nodes.length}
+                </span>
+                <button
+                  type="button"
+                  className={styles.nodesPaneCollapseBtn}
+                  onClick={() => setNodesPaneCollapsed(true)}
+                  aria-label={t("runs.collapseNodesPane")}
+                  title={t("runs.collapseNodesPane")}
+                  data-testid="run-detail-nodes-collapse"
+                >
+                  <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+                    <path
+                      d="M10 3l-5 5 5 5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <NodeStateList
+              nodes={selectedRun.nodes}
+              onResumeFromNode={
+                isTerminal && selectedRun.workflowId ? handleResumeFromNode : undefined
+              }
+              selectedNodeId={selectedNodeId}
+              onSelectNode={selectNode}
+            />
+          </aside>
+        )}
 
         <section className={styles.rightPane} data-testid="run-detail-right">
           <div className={styles.rightHeader}>
@@ -275,7 +363,11 @@ export function RunDetailPanel({ runId }: RunDetailPanelProps): JSX.Element {
               <div className={styles.emptyTab}>{t("runs.selectNodePrompt")}</div>
             )}
             {rightTab === "workspace" && (
-              <WorkspaceViewer runId={selectedRun.runId} />
+              <WorkspaceViewer
+                runId={selectedRun.runId}
+                nodes={selectedRun.nodes as RunNode[]}
+                activeNodeId={selectedNodeId}
+              />
             )}
           </div>
 

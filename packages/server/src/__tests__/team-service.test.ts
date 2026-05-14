@@ -5,6 +5,7 @@ vi.mock("../models/team.model.js", () => ({
   TeamModel: {
     find: vi.fn(),
     findById: vi.fn(),
+    findByIdAndUpdate: vi.fn(),
     create: vi.fn(),
     findByIdAndDelete: vi.fn(),
   },
@@ -43,6 +44,7 @@ vi.mock("../logger.js", () => ({
 vi.mock("fs/promises", () => ({
   mkdir: vi.fn(),
   readFile: vi.fn(),
+  readdir: vi.fn(),
   writeFile: vi.fn(),
   rm: vi.fn(),
   stat: vi.fn(),
@@ -456,6 +458,57 @@ describe("TeamService.getById", () => {
       expect((e as ServiceError).code).toBe("TEAM_NOT_FOUND");
       expect((e as ServiceError).status).toBe(404);
     }
+  });
+
+  it("re-scans claudeAssets when cached value is empty (legacy stale cache)", async () => {
+    const mockReaddir = fs.readdir as ReturnType<typeof vi.fn>;
+    const mockFindByIdAndUpdate = TeamModel.findByIdAndUpdate as ReturnType<typeof vi.fn>;
+    const team = {
+      _id: "stale1",
+      name: "Stale Team",
+      fsPath: "/test/data/teams/stale-team",
+      claudeAssets: { agents: [], skills: [], rules: [] },
+    };
+    mockFindById.mockReturnValue({
+      lean: vi.fn().mockReturnValue({
+        exec: vi.fn().mockResolvedValue(team),
+      }),
+    });
+    mockReadFile.mockImplementation(async (p: string) => {
+      if (typeof p === "string" && p.endsWith("CLAUDE.md")) return "# Stale Team";
+      return "---\nname: example\n---\nbody";
+    });
+    mockReaddir.mockImplementation(async (dir: string) => {
+      if (dir.endsWith("/.claude/agents")) {
+        return [{ name: "alpha.md", isDirectory: () => false, isFile: () => true }];
+      }
+      if (dir.endsWith("/.claude/skills")) {
+        return [{ name: "skill-x", isDirectory: () => true, isFile: () => false }];
+      }
+      if (dir.endsWith("/.claude/rules")) {
+        return [{ name: "rule-y.md", isDirectory: () => false, isFile: () => true }];
+      }
+      return [];
+    });
+    mockFindByIdAndUpdate.mockReturnValue({ exec: vi.fn().mockResolvedValue(null) });
+
+    const result = await TeamService.getById("stale1");
+
+    expect(mockFindByIdAndUpdate).toHaveBeenCalledWith(
+      "stale1",
+      expect.objectContaining({
+        $set: expect.objectContaining({
+          claudeAssets: expect.objectContaining({
+            agents: expect.arrayContaining([expect.objectContaining({ name: "alpha" })]),
+            skills: expect.arrayContaining([expect.objectContaining({ name: "skill-x" })]),
+            rules: expect.arrayContaining([expect.objectContaining({ name: "rule-y" })]),
+          }),
+        }),
+      }),
+    );
+    expect(result.claudeAssets?.agents).toHaveLength(1);
+    expect(result.claudeAssets?.skills).toHaveLength(1);
+    expect(result.claudeAssets?.rules).toHaveLength(1);
   });
 });
 

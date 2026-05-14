@@ -1,0 +1,156 @@
+/* ── Live Runs List — Pinterest-inspired ─────────────────────────── */
+
+.live-runs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.live-runs__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--pin-white);
+  border: 1px solid var(--pin-sand);
+  border-radius: var(--radius-xl);
+  transition: border-color 180ms var(--ease-standard), box-shadow 180ms var(--ease-standard), transform 120ms var(--ease-spring);
+}
+
+.live-runs__row:hover {
+  transform: translateY(-1px);
+  border-color: var(--pin-hover-gray);
+  box-shadow: var(--shadow-soft);
+}
+
+.live-runs__row--running {
+  border-color: rgba(230, 0, 35, 0.3);
+}
+
+.live-runs__row--paused_for_review {
+  border-color: rgba(192, 121, 0, 0.4);
+}
+
+.live-runs__row--checking {
+  border-color: rgba(104, 69, 171, 0.3);
+}
+
+.live-runs__row--skeleton {
+  height: 64px;
+  background: linear-gradient(90deg, var(--pin-fog) 0%, var(--pin-sand) 50%, var(--pin-fog) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  pointer-events: none;
+  border-color: transparent;
+}
+
+/* Pulse indicator ------------------------------------------------------- */
+
+.live-runs__pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-circle);
+  flex-shrink: 0;
+  animation: livePulse 1.2s ease-in-out infinite;
+}
+
+.live-runs__pulse--running {
+  background: var(--pin-red);
+}
+
+.live-runs__pulse--paused_for_review {
+  background: var(--color-warning);
+}
+
+.live-runs__pulse--checking {
+  background: var(--pin-performance-purple);
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* Main content --------------------------------------------------------- */
+
+.live-runs__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.live-runs__name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pin-plum-black);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-runs__meta {
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--pin-olive-gray);
+  margin-top: 4px;
+}
+
+.live-runs__current {
+  color: var(--pin-plum-black);
+  font-weight: 600;
+}
+
+/* Actions -------------------------------------------------------------- */
+
+.live-runs__actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.live-runs__btn {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pin-plum-black);
+  background: var(--pin-sand);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 140ms var(--ease-standard);
+  font-family: var(--font-body);
+}
+
+.live-runs__btn:hover:not(:disabled) {
+  background: var(--pin-warm-light);
+}
+
+.live-runs__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.live-runs__btn--danger {
+  color: var(--pin-error-red);
+  background: transparent;
+}
+
+.live-runs__btn--danger:hover:not(:disabled) {
+  background: rgba(158, 10, 10, 0.08);
+}
+
+.live-runs__btn--ghost {
+  padding: 8px 12px;
+  font-size: 16px;
+  background: transparent;
+  color: var(--pin-warm-silver);
+}
+
+.live-runs__btn--ghost:hover:not(:disabled) {
+  color: var(--pin-plum-black);
+  background: var(--pin-fog);
+}

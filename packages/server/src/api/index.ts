@@ -10,6 +10,7 @@ import { workspaceRouter } from "./workspace.router.js";
 import { chatRouter } from "./chat.router.js";
 import { fsRouter } from "./fs.router.js";
 import { filesRouter } from "./files.router.js";
+import { schedulesRouter } from "./schedules.router.js";
 
 export const apiRouter = Router();
 
@@ -26,3 +27,4 @@ apiRouter.use("/runs", workspaceRouter);
 apiRouter.use("/runs", chatRouter);
 apiRouter.use("/fs", fsRouter);
 apiRouter.use("/files", filesRouter);
+apiRouter.use("/schedules", schedulesRouter);

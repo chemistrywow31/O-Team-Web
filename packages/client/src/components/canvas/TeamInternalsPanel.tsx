@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   ClaudeAgentInfo,
@@ -11,6 +11,7 @@ import { useTeamStore } from "../../stores/teamStore";
 import { useRunStore } from "../../stores/runStore";
 import { useActivity } from "../../hooks/useActivity";
 import type { ActiveAgent } from "../../hooks/useChat";
+import { AssetDetailDrawer, type AssetRef } from "../teams/AssetDetailDrawer";
 import "./TeamInternalsPanel.css";
 
 /**
@@ -54,6 +55,8 @@ export function TeamInternalsPanel(): JSX.Element | null {
 
   // Live agent activity for this node — empty when not executing
   const { activeAgents } = useActivity(activeRun?.runId ?? null, nodeId);
+
+  const [selectedAsset, setSelectedAsset] = useState<AssetRef | null>(null);
 
   const agentRows = useMemo(() => {
     if (!assets) return [];
@@ -102,7 +105,20 @@ export function TeamInternalsPanel(): JSX.Element | null {
               emptyLabel={t("canvas.teamInternalsNoAgents")}
             >
               {agentRows.map(({ agent, live }) => (
-                <AgentRow key={agent.name} agent={agent} live={live} />
+                <AgentRow
+                  key={agent.name}
+                  agent={agent}
+                  live={live}
+                  onOpen={() =>
+                    team &&
+                    setSelectedAsset({
+                      teamId: team._id,
+                      kind: "agent",
+                      name: agent.name,
+                      displayName: agent.displayName,
+                    })
+                  }
+                />
               ))}
             </Section>
 
@@ -112,7 +128,19 @@ export function TeamInternalsPanel(): JSX.Element | null {
               emptyLabel={t("canvas.teamInternalsNoSkills")}
             >
               {assets.skills.map((skill) => (
-                <SkillRow key={skill.name} skill={skill} />
+                <SkillRow
+                  key={skill.name}
+                  skill={skill}
+                  onOpen={() =>
+                    team &&
+                    setSelectedAsset({
+                      teamId: team._id,
+                      kind: "skill",
+                      name: skill.name,
+                      displayName: skill.displayName,
+                    })
+                  }
+                />
               ))}
             </Section>
 
@@ -122,12 +150,26 @@ export function TeamInternalsPanel(): JSX.Element | null {
               emptyLabel={t("canvas.teamInternalsNoRules")}
             >
               {assets.rules.map((rule) => (
-                <RuleRow key={rule.name} rule={rule} />
+                <RuleRow
+                  key={rule.name}
+                  rule={rule}
+                  onOpen={() =>
+                    team &&
+                    setSelectedAsset({
+                      teamId: team._id,
+                      kind: "rule",
+                      name: rule.name,
+                      displayName: rule.displayName,
+                    })
+                  }
+                />
               ))}
             </Section>
           </>
         )}
       </div>
+
+      <AssetDetailDrawer asset={selectedAsset} onClose={() => setSelectedAsset(null)} />
     </div>
   );
 }
@@ -158,79 +200,115 @@ function Section({ title, count, emptyLabel, children }: SectionProps): JSX.Elem
 function AgentRow({
   agent,
   live,
+  onOpen,
 }: {
   agent: ClaudeAgentInfo;
   live: ActiveAgent | undefined;
+  onOpen: () => void;
 }): JSX.Element {
   const { t } = useTranslation();
   const isLive = live !== undefined;
   const displayName = agent.displayName ?? agent.name;
   return (
     <li
-      className={`team-internals__row${isLive ? " team-internals__row--active" : ""}`}
+      className={`team-internals__row team-internals__row--clickable${isLive ? " team-internals__row--active" : ""}`}
       data-active={isLive ? "true" : undefined}
       data-testid="team-internals-agent-row"
     >
-      <div className="team-internals__row-name">
-        {isLive && <span className="team-internals__pulse" aria-hidden="true" />}
-        <span className="team-internals__row-title">{displayName}</span>
-        <span className="team-internals__row-slug">{agent.name}</span>
-      </div>
-      {agent.description && (
-        <div className="team-internals__row-desc">{agent.description}</div>
-      )}
-      {isLive && (
-        <div className="team-internals__row-live">
-          <span className="team-internals__row-live-label">
-            {t("canvas.teamInternalsRunning")}
-          </span>
-          {live.lastTool && (
-            <span className="team-internals__row-live-tool">{live.lastTool}</span>
-          )}
-          {live.description && (
-            <span className="team-internals__row-live-desc">{live.description}</span>
-          )}
+      <button
+        type="button"
+        className="team-internals__row-btn"
+        onClick={onOpen}
+        aria-label={t("teams.viewFull")}
+      >
+        <div className="team-internals__row-name">
+          {isLive && <span className="team-internals__pulse" aria-hidden="true" />}
+          <span className="team-internals__row-title">{displayName}</span>
+          <span className="team-internals__row-slug">{agent.name}</span>
         </div>
-      )}
+        {agent.description && (
+          <div className="team-internals__row-desc">{agent.description}</div>
+        )}
+        {isLive && (
+          <div className="team-internals__row-live">
+            <span className="team-internals__row-live-label">
+              {t("canvas.teamInternalsRunning")}
+            </span>
+            {live.lastTool && (
+              <span className="team-internals__row-live-tool">{live.lastTool}</span>
+            )}
+            {live.description && (
+              <span className="team-internals__row-live-desc">{live.description}</span>
+            )}
+          </div>
+        )}
+      </button>
     </li>
   );
 }
 
-function SkillRow({ skill }: { skill: ClaudeSkillInfo }): JSX.Element {
+function SkillRow({
+  skill,
+  onOpen,
+}: {
+  skill: ClaudeSkillInfo;
+  onOpen: () => void;
+}): JSX.Element {
   const { t } = useTranslation();
   const displayName = skill.displayName ?? skill.name;
   return (
-    <li className="team-internals__row" data-testid="team-internals-skill-row">
-      <div className="team-internals__row-name">
-        <span className="team-internals__row-title">{displayName}</span>
-        <span className="team-internals__row-slug">{skill.name}</span>
-        {skill.disableModelInvocation && (
-          <span
-            className="team-internals__badge"
-            title={t("canvas.teamInternalsEntrySkillHint")}
-          >
-            {t("canvas.teamInternalsEntryBadge")}
-          </span>
+    <li className="team-internals__row team-internals__row--clickable" data-testid="team-internals-skill-row">
+      <button
+        type="button"
+        className="team-internals__row-btn"
+        onClick={onOpen}
+        aria-label={t("teams.viewFull")}
+      >
+        <div className="team-internals__row-name">
+          <span className="team-internals__row-title">{displayName}</span>
+          <span className="team-internals__row-slug">{skill.name}</span>
+          {skill.disableModelInvocation && (
+            <span
+              className="team-internals__badge"
+              title={t("canvas.teamInternalsEntrySkillHint")}
+            >
+              {t("canvas.teamInternalsEntryBadge")}
+            </span>
+          )}
+        </div>
+        {skill.description && (
+          <div className="team-internals__row-desc">{skill.description}</div>
         )}
-      </div>
-      {skill.description && (
-        <div className="team-internals__row-desc">{skill.description}</div>
-      )}
+      </button>
     </li>
   );
 }
 
-function RuleRow({ rule }: { rule: ClaudeRuleInfo }): JSX.Element {
+function RuleRow({
+  rule,
+  onOpen,
+}: {
+  rule: ClaudeRuleInfo;
+  onOpen: () => void;
+}): JSX.Element {
+  const { t } = useTranslation();
   const displayName = rule.displayName ?? rule.name;
   return (
-    <li className="team-internals__row" data-testid="team-internals-rule-row">
-      <div className="team-internals__row-name">
-        <span className="team-internals__row-title">{displayName}</span>
-        <span className="team-internals__row-slug">{rule.name}</span>
-      </div>
-      {rule.description && (
-        <div className="team-internals__row-desc">{rule.description}</div>
-      )}
+    <li className="team-internals__row team-internals__row--clickable" data-testid="team-internals-rule-row">
+      <button
+        type="button"
+        className="team-internals__row-btn"
+        onClick={onOpen}
+        aria-label={t("teams.viewFull")}
+      >
+        <div className="team-internals__row-name">
+          <span className="team-internals__row-title">{displayName}</span>
+          <span className="team-internals__row-slug">{rule.name}</span>
+        </div>
+        {rule.description && (
+          <div className="team-internals__row-desc">{rule.description}</div>
+        )}
+      </button>
     </li>
   );
 }

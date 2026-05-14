@@ -8,7 +8,7 @@ const nodeConfigSchema = new Schema(
     readPaths: { type: [String], default: [] },
     writePaths: { type: [String], default: [] },
     autoProceed: { type: Boolean, default: false },
-    timeoutSeconds: { type: Number, default: 1800 },
+    timeoutSeconds: { type: Number, default: 0 },
     envOverrides: { type: Schema.Types.Mixed, default: {} },
     prompt: { type: String, default: "" },
     model: { type: String },

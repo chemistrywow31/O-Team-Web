@@ -1,4 +1,4 @@
-import type { RunState, NodeState, ChatStreamMessage, ChatCompleteMessage, AgentActivityEvent } from "@o-team/shared";
+import type { RunState, NodeState, NodeErrorKind, ChatStreamMessage, ChatCompleteMessage, AgentActivityEvent } from "@o-team/shared";
 import { getIO } from "./index.js";
 
 /**
@@ -34,7 +34,14 @@ export function emitNodeState(
   runId: string,
   nodeId: string,
   state: NodeState,
-  extra?: { errorMessage?: string; startedAt?: Date; finishedAt?: Date; costUsd?: number; durationMs?: number },
+  extra?: {
+    errorMessage?: string;
+    errorKind?: NodeErrorKind;
+    startedAt?: Date;
+    finishedAt?: Date;
+    costUsd?: number;
+    durationMs?: number;
+  },
 ): void {
   const io = getIO();
   io.to(`run:${runId}`).emit("run:node:state", {

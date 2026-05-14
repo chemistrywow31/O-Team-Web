@@ -2,7 +2,7 @@ import { Router } from "express";
 import type { Request, Response, NextFunction } from "express";
 import path from "path";
 import multer from "multer";
-import { body, param } from "express-validator";
+import { body, param, query } from "express-validator";
 import type { Team } from "@o-team/shared";
 import { TeamService } from "../services/team-service.js";
 import { ServiceError } from "../utils/service-error.js";
@@ -266,6 +266,37 @@ teamsRouter.post(
 
       res.status(201).json({ imported, errors });
     } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/**
+ * GET /teams/:teamId/asset - Lazy-load full content of a `.claude/` asset.
+ *
+ * Query params:
+ *   - kind: "agent" | "skill" | "rule"
+ *   - name: asset name as exposed in `claudeAssets.{kind}s[].name`
+ */
+teamsRouter.get(
+  "/:teamId/asset",
+  param("teamId").isMongoId().withMessage("teamId must be a valid ObjectId"),
+  query("kind").isIn(["agent", "skill", "rule"]).withMessage("kind must be agent|skill|rule"),
+  query("name").isString().notEmpty().withMessage("name is required"),
+  validateRequest,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const detail = await TeamService.getAsset(
+        req.params.teamId as string,
+        req.query.kind as "agent" | "skill" | "rule",
+        req.query.name as string,
+      );
+      res.json({ asset: detail });
+    } catch (err) {
+      if (err instanceof ServiceError) {
+        res.status(err.status).json({ error: err.code, message: err.message });
+        return;
+      }
       next(err);
     }
   },

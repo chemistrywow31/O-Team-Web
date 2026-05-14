@@ -5,6 +5,8 @@ export type {
   ClaudeAgentInfo,
   ClaudeSkillInfo,
   ClaudeRuleInfo,
+  ClaudeAssetKind,
+  ClaudeAssetDetail,
 } from "./types/team.js";
 export type { Workflow, WorkflowNode, WorkflowEdge, NodeConfig } from "./types/workflow.js";
 export type {

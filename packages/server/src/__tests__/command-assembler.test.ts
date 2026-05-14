@@ -5,6 +5,7 @@ import {
   promptSuffixNoContext,
   promptSuffixLastNode,
   promptSuffixLastNodeWithContext,
+  RUNNER_ALLOWED_TOOLS,
 } from "../runner/command-assembler.js";
 
 const RUN_ID = "run-test-001";
@@ -41,6 +42,18 @@ describe("command-assembler", () => {
       expect(result).toContain("--output-format stream-json");
       expect(result).toContain("--verbose");
       expect(result).toContain("--dangerously-skip-permissions");
+    });
+
+    it("declares bypass permission flags + allowedTools so third-party 'ask' lists cannot block non-interactive runs", () => {
+      const { command: result } = assembleCommand(RUN_ID, true);
+      expect(result).toContain("--permission-mode bypassPermissions");
+      expect(result).toContain("--allowedTools");
+      // Tools that are commonly in a project's `ask` bucket must be
+      // explicitly re-allowed on the CLI — CLI flags override settings.json.
+      for (const tool of ["Write", "Edit", "Agent", "Task", "Bash"]) {
+        expect(RUNNER_ALLOWED_TOOLS).toContain(tool);
+        expect(result).toContain(`"${tool}"`);
+      }
     });
 
     it("excludes input.md when hasUpstreamContext is false", () => {
@@ -146,6 +159,32 @@ describe("command-assembler", () => {
       });
       expect(command).toContain("/boss Go");
       expect(command).toContain("--model claude-opus-4-7");
+    });
+  });
+
+  describe("prompt-node branch", () => {
+    it("passes an already-expanded prompt through verbatim with no slash-skill prefix", () => {
+      // Mirrors the runner's prompt-node path: expandNodeRefs has already
+      // substituted `{{node:01-research}}` with the upstream output, and
+      // resolveEntrySkill returned null, so assembleCommand is called with a
+      // raw body and no entrySkill. The assembled command must carry the
+      // expanded text untouched and must not invoke a coordinator skill.
+      const expanded = "Summarize this: Alpha Beta Gamma";
+      const { fullPrompt, command } = assembleCommand(
+        RUN_ID,
+        false,
+        expanded,
+        true,
+        false,
+        false,
+      );
+
+      expect(fullPrompt.startsWith(`${expanded}\n\n`)).toBe(true);
+      expect(fullPrompt).not.toMatch(/^\//);
+      expect(command).toContain(expanded);
+      expect(command).not.toMatch(/"\/[a-z]/);
+      expect(fullPrompt).toContain(`${RUN_ID}/input.md`);
+      expect(fullPrompt).toContain(`${RUN_ID}/output.md`);
     });
   });
 });

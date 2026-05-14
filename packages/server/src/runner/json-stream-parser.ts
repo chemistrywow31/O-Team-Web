@@ -1,4 +1,39 @@
-import type { ChatStreamMessage, ChatCompleteMessage } from "@o-team/shared";
+import type { ChatStreamMessage, ChatCompleteMessage, NodeErrorKind } from "@o-team/shared";
+
+/**
+ * Substrings the Claude CLI emits in the `result` payload when it stops
+ * because the conversation exceeded the context window. The list is
+ * intentionally permissive — different CLI versions and upstream model
+ * providers phrase the failure slightly differently, and we'd rather
+ * over-match and surface a friendly UI than miss a genuine overflow.
+ * All comparisons are case-insensitive.
+ */
+const CONTEXT_OVERFLOW_SIGNALS = [
+  "prompt is too long",
+  "context length",
+  "context_length_exceeded",
+  "context window",
+  "maximum context",
+  "exceeded the maximum",
+  "conversation is too long",
+  "input is too long",
+  "too many tokens",
+  "token limit",
+  "tokens exceed",
+] as const;
+
+/**
+ * Classify a CLI-reported error message. Returns `"CONTEXT_OVERFLOW"` when the
+ * text matches any of the overflow sentinels, otherwise `"GENERIC"`.
+ */
+export function classifyErrorMessage(raw: string): NodeErrorKind {
+  if (!raw) return "GENERIC";
+  const haystack = raw.toLowerCase();
+  for (const needle of CONTEXT_OVERFLOW_SIGNALS) {
+    if (haystack.includes(needle)) return "CONTEXT_OVERFLOW";
+  }
+  return "GENERIC";
+}
 
 /** Parsed system event for agent tracking. */
 export interface ParsedAgentEvent {
@@ -85,15 +120,21 @@ export class JsonStreamParser {
     }
 
     if (type === "result") {
-      return {
+      const resultText = (parsed.result as string) ?? "";
+      const isError = (parsed.is_error as boolean) ?? false;
+      const complete: ChatCompleteMessage = {
         runId,
         nodeId,
-        result: (parsed.result as string) ?? "",
+        result: resultText,
         durationMs: (parsed.duration_ms as number) ?? 0,
         costUsd: (parsed.cost_usd as number) ?? 0,
-        isError: (parsed.is_error as boolean) ?? false,
+        isError,
         numTurns: (parsed.num_turns as number) ?? 0,
       };
+      if (isError) {
+        complete.errorKind = classifyErrorMessage(resultText);
+      }
+      return complete;
     }
 
     // Unknown type

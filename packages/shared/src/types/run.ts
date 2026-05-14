@@ -14,6 +14,18 @@ export type NodeState =
 
 export type RunState = "PENDING" | "RUNNING" | "PAUSED" | "COMPLETE" | "ERROR" | "CANCELLED";
 
+/**
+ * Categorises why a node transitioned to ERROR. Lets the UI swap in a
+ * friendlier message and recovery CTA without parsing `errorMessage` strings.
+ *
+ * - `CONTEXT_OVERFLOW`: the model's prompt/output exceeded the context window.
+ *   Recovery path is usually resume-from-this-node with a shorter input or a
+ *   larger-context model.
+ * - `GENERIC`: anything else (timeouts, non-zero exits without a recognised
+ *   signal, handoff-file missing, etc.). No special UI treatment.
+ */
+export type NodeErrorKind = "CONTEXT_OVERFLOW" | "GENERIC";
+
 export interface RunNodeLog {
   rawLogPath: string;
   cleanLogPath: string;
@@ -54,6 +66,13 @@ export interface RunNode {
    * so the assembler doesn't have to re-derive it from a workflow snapshot.
    */
   prompt?: string;
+  /**
+   * Last error reason, present only when `state === "ERROR"`. Kept as a
+   * structured tag so the UI can render a tailored recovery flow.
+   */
+  errorKind?: NodeErrorKind;
+  /** Free-text error detail paired with {@link errorKind} for diagnostics. */
+  errorMessage?: string;
 }
 
 export type RunSourceType = "workflow" | "chain";
@@ -74,6 +93,12 @@ export interface Run {
   nodes: RunNode[];
   currentNodeIndex: number;
   resumedFrom?: { runId: string; startNodeIndex: number };
+  /**
+   * Ad-hoc prompt provided at Run-time, prepended to the first node's resolved
+   * prompt for this run only (does not mutate the saved workflow). Empty or
+   * missing means "use the first node's saved prompt as-is".
+   */
+  initialInput?: string;
   startedAt: Date | null;
   finishedAt: Date | null;
   createdAt: Date;

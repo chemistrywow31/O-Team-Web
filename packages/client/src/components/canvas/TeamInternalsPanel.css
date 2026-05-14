@@ -131,7 +131,7 @@
 }
 
 .team-internals__row {
-  padding: 8px 10px;
+  padding: 0;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 5px;
@@ -139,6 +139,32 @@
   flex-direction: column;
   gap: 3px;
   transition: background 150ms, border-color 150ms;
+}
+
+.team-internals__row--clickable:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+}
+
+.team-internals__row-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.team-internals__row-btn:focus-visible {
+  outline: 2px solid var(--color-acid, #c8ff00);
+  outline-offset: -2px;
+  border-radius: 4px;
 }
 
 .team-internals__row--active {

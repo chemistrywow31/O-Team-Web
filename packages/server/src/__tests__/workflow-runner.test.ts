@@ -41,6 +41,7 @@ vi.mock("../runner/command-assembler.js", () => ({
 vi.mock("../runner/context-relay.js", () => ({
   setupContext: vi.fn().mockResolvedValue(undefined),
   relayOutput: vi.fn().mockResolvedValue(false),
+  verifyOutputExists: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock("../services/chat-context-generator.js", () => ({
@@ -616,8 +617,9 @@ describe("WorkflowRunner multi-node execution", () => {
     await vi.waitFor(() => expect(mockChatSpawn).toHaveBeenCalledTimes(2));
 
     // Should have reloaded run from DB before starting node 2
-    // 3 calls: 1=start(), 2=relay output (handleNodeExit), 3=advanceToNextNode
-    expect(mockFindOne).toHaveBeenCalledTimes(3);
+    // 4 calls: 1=start(), 2=verify output.md exists (handleNodeExit),
+    //          3=relay output, 4=advanceToNextNode
+    expect(mockFindOne).toHaveBeenCalledTimes(4);
   });
 
   it("last node PAUSED_FOR_REVIEW does NOT emit run:complete (Run PAUSED, not terminal)", async () => {

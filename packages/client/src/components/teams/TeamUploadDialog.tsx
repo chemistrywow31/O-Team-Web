@@ -2,6 +2,11 @@ import { useState, useEffect, useCallback, type DragEvent, type ChangeEvent, typ
 import { useTranslation } from "react-i18next";
 import { useTeamStore, type BatchResult } from "../../stores/teamStore";
 import { FolderBrowser } from "./FolderBrowser";
+import {
+  addRecentFolder,
+  getRecentFolders,
+  removeRecentFolder,
+} from "../../lib/recent-folders";
 import "./TeamUploadDialog.css";
 
 /** Props for the TeamUploadDialog component. */
@@ -38,6 +43,7 @@ export function TeamUploadDialog({ isOpen, onClose }: TeamUploadDialogProps): JS
   // batchMode removed — server auto-detects single vs multi-folder
   const [batchResult, setBatchResult] = useState<BatchResult | null>(null);
   const [browseNavigateTo, setBrowseNavigateTo] = useState<string>("");
+  const [recentFolders, setRecentFolders] = useState<string[]>([]);
 
   const [isDragging, setIsDragging] = useState(false);
   const uploadTeam = useTeamStore((s) => s.uploadTeam);
@@ -78,22 +84,30 @@ export function TeamUploadDialog({ isOpen, onClose }: TeamUploadDialogProps): JS
     setZipFiles(files);
   }, []);
 
-  /** Reset form state when dialog opens/closes. */
+  /** Reset form state when dialog opens/closes; load recent folders when opening. */
   useEffect(() => {
-    if (!isOpen) {
-      setActiveTab("zip");
-      setIsSubmitting(false);
-      setErrorMessage(null);
-      setZipFiles([]);
-      setGitUrl("");
-      setLocalPath("");
-      setCustomName("");
-      // batchMode reset removed — auto-detect handles this
-      setBatchResult(null);
-      setBrowseNavigateTo("");
-      setIsDragging(false);
+    if (isOpen) {
+      setRecentFolders(getRecentFolders());
+      return;
     }
+    setActiveTab("zip");
+    setIsSubmitting(false);
+    setErrorMessage(null);
+    setZipFiles([]);
+    setGitUrl("");
+    setLocalPath("");
+    setCustomName("");
+    // batchMode reset removed — auto-detect handles this
+    setBatchResult(null);
+    setBrowseNavigateTo("");
+    setIsDragging(false);
   }, [isOpen]);
+
+  /** Remove a specific recent folder (both from store and local state). */
+  const handleRemoveRecent = useCallback((folderPath: string): void => {
+    removeRecentFolder(folderPath);
+    setRecentFolders((prev) => prev.filter((p) => p !== folderPath));
+  }, []);
 
   /** Close on Escape key. */
   useEffect(() => {
@@ -129,9 +143,14 @@ export function TeamUploadDialog({ isOpen, onClose }: TeamUploadDialogProps): JS
         onClose();
       } else if (activeTab === "local" && localPath.trim()) {
         // Auto-detect: server tries single team first, falls back to batch
-        const result = await importTeam("local", { localPath: localPath.trim(), name });
+        const trimmedPath = localPath.trim();
+        const result = await importTeam("local", { localPath: trimmedPath, name });
         if (result) {
           // Batch result returned (multi-folder auto-detected)
+          if (result.importedCount > 0) {
+            addRecentFolder(trimmedPath);
+            setRecentFolders(getRecentFolders());
+          }
           setBatchResult(result);
           if (result.errorCount === 0) {
             onClose();
@@ -140,6 +159,8 @@ export function TeamUploadDialog({ isOpen, onClose }: TeamUploadDialogProps): JS
           }
         } else {
           // Single team imported successfully
+          addRecentFolder(trimmedPath);
+          setRecentFolders(getRecentFolders());
           onClose();
         }
       }
@@ -279,6 +300,8 @@ export function TeamUploadDialog({ isOpen, onClose }: TeamUploadDialogProps): JS
               <FolderBrowser
                 onSelect={(selectedPath) => setLocalPath(selectedPath)}
                 navigateTo={browseNavigateTo}
+                recentFolders={recentFolders}
+                onRemoveRecent={handleRemoveRecent}
               />
               <input
                 type="text"

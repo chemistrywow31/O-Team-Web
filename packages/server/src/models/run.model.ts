@@ -32,6 +32,7 @@ const runNodeLogSchema = new Schema(
 );
 
 const EFFORT_ENUM = ["low", "medium", "high", "xhigh", "max"] as const;
+const NODE_ERROR_KIND_VALUES = ["CONTEXT_OVERFLOW", "GENERIC"] as const;
 
 const runNodeSchema = new Schema(
   {
@@ -50,13 +51,16 @@ const runNodeSchema = new Schema(
     autoProceed: { type: Boolean, default: false },
     command: { type: String, default: "" },
     workingDir: { type: String, default: "" },
-    timeoutSeconds: { type: Number, default: 1800 },
+    timeoutSeconds: { type: Number, default: 0 },
     log: { type: runNodeLogSchema, default: () => ({}) },
     costUsd: { type: Number, default: 0 },
     durationMs: { type: Number, default: 0 },
     model: { type: String },
     effort: { type: String, enum: EFFORT_ENUM },
     prompt: { type: String },
+    // Populated only when state === "ERROR".
+    errorKind: { type: String, enum: NODE_ERROR_KIND_VALUES },
+    errorMessage: { type: String },
   },
   { _id: false },
 );
@@ -69,7 +73,7 @@ const snapshotNodeConfigSchema = new Schema(
     readPaths: { type: [String], default: [] },
     writePaths: { type: [String], default: [] },
     autoProceed: { type: Boolean, default: false },
-    timeoutSeconds: { type: Number, default: 1800 },
+    timeoutSeconds: { type: Number, default: 0 },
     envOverrides: { type: Schema.Types.Mixed, default: {} },
     prompt: { type: String, default: "" },
     model: { type: String },
@@ -133,6 +137,7 @@ const runSchema = new Schema<Run>(
       default: "workflow",
     },
     taskName: { type: String, default: "" },
+    initialInput: { type: String, default: "" },
     workflowSnapshot: { type: workflowSnapshotSchema, required: true },
     state: {
       type: String,

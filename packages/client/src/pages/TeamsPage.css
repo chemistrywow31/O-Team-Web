@@ -1,68 +1,291 @@
+/* ── Teams Page — Pinterest-inspired ─────────────────────────────── */
+
 .teams-page {
-  max-width: 1200px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
 }
 
-.teams-page__header {
+/* ── Hero ────────────────────────────────────────────────────────── */
+
+.teams-hero {
+  position: relative;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
-}
-
-.teams-page__title {
-  font-family: var(--font-heading);
-  font-size: 32px;
-  color: var(--color-text);
-}
-
-.teams-page__upload-btn {
-  background: var(--color-acid);
-  color: var(--color-asphalt);
-  border: none;
-  border-radius: 6px;
-  padding: 8px 20px;
-  font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-
-.teams-page__upload-btn:hover {
-  opacity: 0.9;
-}
-
-.teams-page__header-actions {
-  display: flex;
-  gap: 12px;
   align-items: center;
+  gap: var(--space-xl);
+  padding: 48px;
+  background: var(--pin-white);
+  border: 1px solid var(--pin-sand);
+  border-radius: var(--radius-3xl);
+  overflow: hidden;
+  isolation: isolate;
 }
 
-.teams-page__demo-btn {
-  padding: 8px 16px;
-  border-radius: 6px;
-  border: 1px solid var(--color-accent, #c8ff00);
-  background: transparent;
-  color: var(--color-accent, #c8ff00);
+.teams-hero__content {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.teams-hero__eyebrow {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--pin-red);
+  text-transform: uppercase;
+}
+
+.teams-hero__title {
+  font-family: var(--font-heading);
+  font-size: clamp(36px, 4.5vw, 56px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--pin-plum-black);
+  margin: 0;
+}
+
+.teams-hero__sub {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--pin-olive-gray);
+  max-width: 520px;
+  margin: 0;
+}
+
+.teams-hero__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: var(--space-sm);
+}
+
+.teams-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pin-plum-black);
+  background: var(--pin-sand);
+  border: 0;
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  font-size: 0.875rem;
-  transition: background 0.15s, color 0.15s;
+  transition: background 160ms var(--ease-standard), transform 120ms var(--ease-spring);
 }
 
-.teams-page__demo-btn:hover:not(:disabled) {
-  background: var(--color-accent, #c8ff00);
-  color: #000;
+.teams-hero__cta:hover:not(:disabled) {
+  background: var(--pin-warm-light);
+  transform: translateY(-1px);
 }
 
-.teams-page__demo-btn:disabled {
+.teams-hero__cta:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.teams-page__loading {
+.teams-hero__cta--primary {
+  color: var(--pin-white);
+  background: var(--pin-red);
+}
+
+.teams-hero__cta--primary:hover {
+  background: var(--pin-red-hover);
+}
+
+.teams-hero__cta-icon {
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+/* Hero art — warm spinning rings */
+
+.teams-hero__art {
+  position: absolute;
+  right: -30px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 300px;
+  height: 300px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.8;
+}
+
+.teams-hero__ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.35;
+}
+
+.teams-hero__ring--1 {
+  inset: 10% 10%;
+  color: var(--pin-red);
+  animation: teamRingSpin 24s linear infinite;
+}
+
+.teams-hero__ring--2 {
+  inset: 25% 25%;
+  color: var(--pin-performance-purple);
+  animation: teamRingSpin 18s linear infinite reverse;
+  opacity: 0.4;
+}
+
+.teams-hero__ring--3 {
+  inset: 40% 40%;
+  color: var(--pin-plum-black);
+  animation: teamRingSpin 12s linear infinite;
+  opacity: 0.25;
+}
+
+.teams-hero__ring::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@keyframes teamRingSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Toolbar + grid ------------------------------------------------------- */
+
+.teams-page__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 4px;
+  flex-wrap: wrap;
+}
+
+.teams-page__search {
+  flex: 1;
+  min-width: 240px;
+  padding: 11px 16px;
+  background: var(--pin-white);
+  border: 1px solid var(--pin-warm-silver);
+  border-radius: var(--radius-lg);
+  color: var(--pin-plum-black);
   font-family: var(--font-body);
   font-size: 14px;
-  color: var(--color-text-secondary);
-  padding: 40px 0;
+  outline: none;
+  transition: border-color 140ms var(--ease-standard), box-shadow 140ms var(--ease-standard);
+}
+
+.teams-page__search::placeholder {
+  color: var(--pin-warm-silver);
+}
+
+.teams-page__search:focus {
+  border-color: var(--pin-focus-blue);
+  box-shadow: var(--shadow-focus);
+}
+
+.teams-page__count {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pin-olive-gray);
+}
+
+.teams-page__no-match {
+  padding: var(--space-2xl);
   text-align: center;
+  color: var(--pin-olive-gray);
+  background: var(--pin-white);
+  border: 1px dashed var(--pin-border-disabled);
+  border-radius: var(--radius-xl);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+/* Loading -------------------------------------------------------------- */
+
+.teams-page__loading {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-md);
+}
+
+.teams-page__skeleton {
+  height: 160px;
+  background: linear-gradient(90deg, var(--pin-fog) 0%, var(--pin-sand) 50%, var(--pin-fog) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: var(--radius-xl);
+}
+
+/* Empty ---------------------------------------------------------------- */
+
+.teams-page__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: var(--space-2xl) var(--space-lg);
+  background: var(--pin-white);
+  border: 1px dashed var(--pin-border-disabled);
+  border-radius: var(--radius-2xl);
+  text-align: center;
+}
+
+.teams-page__empty-icon {
+  font-size: 56px;
+  color: var(--pin-red);
+  opacity: 0.9;
+  margin-bottom: var(--space-sm);
+}
+
+.teams-page__empty-title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--pin-plum-black);
+  margin: 0;
+}
+
+.teams-page__empty-sub {
+  font-size: 15px;
+  color: var(--pin-olive-gray);
+  max-width: 440px;
+  margin: 0 0 var(--space-md) 0;
+}
+
+.teams-page__empty-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Responsive ----------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .teams-hero {
+    flex-direction: column;
+    padding: var(--space-xl) var(--space-lg);
+    border-radius: var(--radius-2xl);
+  }
+  .teams-hero__art {
+    display: none;
+  }
 }

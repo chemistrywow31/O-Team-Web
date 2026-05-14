@@ -12,11 +12,13 @@ export interface CancelButtonProps {
 }
 
 /**
- * CancelButton renders a cancel control for an active run.
+ * CancelButton renders a cancel control for an actively running run.
  *
- * - Visible when runState is RUNNING or PAUSED
- * - Shows ConfirmDialog before calling cancel API
- * - Renders null when run is not active
+ * - Visible only when runState is RUNNING (something to interrupt)
+ * - Hidden for PAUSED runs: the user acts via per-node Rerun/Skip;
+ *   if they want to abandon entirely, they delete the run from history.
+ *   This avoids the confusing "cancel a job that already stopped" UX.
+ * - Shows ConfirmDialog before calling cancel API.
  */
 export function CancelButton({
   runId,
@@ -26,8 +28,7 @@ export function CancelButton({
   const [loading, setLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const isActive = runState === "RUNNING" || runState === "PAUSED";
-  if (!isActive) return null;
+  if (runState !== "RUNNING") return null;
 
   const handleCancelConfirmed = async (): Promise<void> => {
     setShowConfirm(false);

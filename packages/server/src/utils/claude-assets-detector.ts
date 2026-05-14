@@ -3,6 +3,8 @@ import { readFile, readdir } from "fs/promises";
 import type { Dirent } from "fs";
 import type {
   ClaudeAgentInfo,
+  ClaudeAssetDetail,
+  ClaudeAssetKind,
   ClaudeAssets,
   ClaudeRuleInfo,
   ClaudeSkillInfo,
@@ -129,3 +131,89 @@ async function readFrontmatter(file: string): Promise<Record<string, unknown> | 
 }
 
 export { EMPTY as EMPTY_CLAUDE_ASSETS };
+
+const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---\s*(\r?\n|$)/;
+
+/**
+ * Resolve the on-disk file path for a `.claude/` asset.
+ * Returns `null` when the file does not exist or the resolved path escapes
+ * the team filesystem root (defence against path traversal via `name`).
+ */
+async function resolveAssetPath(
+  teamFsPath: string,
+  kind: ClaudeAssetKind,
+  name: string,
+): Promise<{ filePath: string; relativePath: string } | null> {
+  if (!name || name.includes("\0")) return null;
+
+  const claudeDir = path.resolve(teamFsPath, ".claude");
+
+  let candidate: string;
+  let relative: string;
+  if (kind === "agent") {
+    relative = path.join("agents", `${name}.md`);
+  } else if (kind === "skill") {
+    relative = path.join("skills", name, "SKILL.md");
+  } else if (kind === "rule") {
+    relative = path.join("rules", `${name}.md`);
+  } else {
+    return null;
+  }
+  candidate = path.resolve(claudeDir, relative);
+
+  if (!candidate.startsWith(claudeDir + path.sep) && candidate !== claudeDir) {
+    return null;
+  }
+
+  // For agents, the `name` field stored in ClaudeAgentInfo is the basename
+  // (the recursive scanner flattens nested files). Try the direct path first;
+  // if missing, search recursively for a basename match.
+  try {
+    await readFile(candidate, "utf-8");
+    return { filePath: candidate, relativePath: relative };
+  } catch {
+    if (kind !== "agent") return null;
+    const all = await walkMarkdownFiles(path.join(claudeDir, "agents"));
+    const match = all.find((f) => path.basename(f, ".md") === name);
+    if (!match) return null;
+    if (!match.startsWith(claudeDir + path.sep)) return null;
+    return { filePath: match, relativePath: path.relative(claudeDir, match) };
+  }
+}
+
+/**
+ * Read a single `.claude/` asset's full content (frontmatter + body).
+ * Returns `null` when the asset is not found.
+ */
+export async function readClaudeAssetDetail(
+  teamFsPath: string,
+  kind: ClaudeAssetKind,
+  name: string,
+): Promise<ClaudeAssetDetail | null> {
+  const resolved = await resolveAssetPath(teamFsPath, kind, name);
+  if (!resolved) return null;
+
+  let content: string;
+  try {
+    content = await readFile(resolved.filePath, "utf-8");
+  } catch {
+    return null;
+  }
+
+  const match = content.match(FRONTMATTER_PATTERN);
+  let frontmatter: Record<string, unknown> = {};
+  let body = content;
+  if (match) {
+    body = content.slice(match[0].length);
+    const parsed = parseSkillFrontmatter(content);
+    if (parsed) frontmatter = parsed as Record<string, unknown>;
+  }
+
+  return {
+    kind,
+    name,
+    frontmatter,
+    body,
+    relativePath: resolved.relativePath,
+  };
+}

@@ -1,4 +1,4 @@
-import type { Team } from "@o-team/shared";
+import type { Team, ClaudeAssetDetail, ClaudeAssetKind } from "@o-team/shared";
 import { apiGet, apiPost, apiPostMultipart, apiDelete } from "./api-client";
 
 /** Response envelope for team list endpoint. */
@@ -37,6 +37,25 @@ export async function fetchTeams(): Promise<Team[]> {
 export async function fetchTeamDetail(teamId: string): Promise<Team & { claudeMdFull: string }> {
   const res = await apiGet<TeamDetailResponse>(`/teams/${teamId}`);
   return res.team;
+}
+
+/**
+ * Lazy-load full content of a single `.claude/` asset (agent / skill / rule).
+ *
+ * @param teamId - MongoDB ObjectId string
+ * @param kind - Asset kind discriminator
+ * @param name - Asset name as exposed in claudeAssets
+ * @returns Asset detail with parsed frontmatter and markdown body
+ * @throws {ApiError} On non-2xx response (404 ASSET_NOT_FOUND for missing files)
+ */
+export async function fetchTeamAsset(
+  teamId: string,
+  kind: ClaudeAssetKind,
+  name: string,
+): Promise<ClaudeAssetDetail> {
+  const params = new URLSearchParams({ kind, name }).toString();
+  const res = await apiGet<{ asset: ClaudeAssetDetail }>(`/teams/${teamId}/asset?${params}`);
+  return res.asset;
 }
 
 /**

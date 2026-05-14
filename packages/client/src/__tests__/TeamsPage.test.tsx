@@ -87,9 +87,9 @@ describe("TeamsPage", () => {
 
     render(<TeamsPage />);
 
-    expect(screen.getByText("No Teams Yet")).toBeTruthy();
-    expect(screen.getByText("Upload your first AI agent team to get started")).toBeTruthy();
-    expect(screen.getByText("Upload Team")).toBeTruthy();
+    expect(screen.getByText("No Offices Yet")).toBeTruthy();
+    expect(screen.getByText("Upload your first AI agent office to get started")).toBeTruthy();
+    expect(screen.getByText("Upload Office")).toBeTruthy();
   });
 
   it("renders team cards when teams exist", () => {
@@ -112,7 +112,7 @@ describe("TeamsPage", () => {
 
     render(<TeamsPage />);
 
-    expect(screen.getByText("Loading teams...")).toBeTruthy();
+    expect(screen.getByText("Loading offices...")).toBeTruthy();
   });
 
   it("clicking a card calls selectTeam with the team ID", () => {
@@ -137,21 +137,21 @@ describe("TeamsPage", () => {
     expect(mockStoreState.fetchTeams).toHaveBeenCalled();
   });
 
-  it("shows '+ Import Team' button when teams exist", () => {
+  it("shows '+ Import Office' button when teams exist", () => {
     mockStoreState.teams = mockTeams;
     mockStoreState.isLoading = false;
 
     render(<TeamsPage />);
 
-    expect(screen.getByText("+ Import Team")).toBeTruthy();
+    expect(screen.getByText("+ Import Office")).toBeTruthy();
   });
 
-  it("does not show '+ Import Team' button when no teams", () => {
+  it("does not show '+ Import Office' button when no teams", () => {
     mockStoreState.teams = [];
     mockStoreState.isLoading = false;
 
     render(<TeamsPage />);
 
-    expect(screen.queryByText("+ Import Team")).toBeNull();
+    expect(screen.queryByText("+ Import Office")).toBeNull();
   });
 });

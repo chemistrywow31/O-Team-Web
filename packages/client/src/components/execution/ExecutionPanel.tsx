@@ -184,14 +184,35 @@ export function ExecutionPanel(): JSX.Element | null {
           <WorkspaceViewer key={`${previewRefreshKey}-${selectedNodeId}`} directoryPath={previewDir} />
         )}
       </div>
-      {selectedNode && (
-        <NodeActions
-          runId={activeRun.runId}
-          nodeId={selectedNode.id}
-          nodeState={selectedNode.state}
-          isLastNode={activeRun.nodes.findIndex((n: { id: string }) => n.id === selectedNode.id) === activeRun.nodes.length - 1}
-        />
-      )}
+      {selectedNode && (() => {
+        const selectedIndex = activeRun.nodes.findIndex((n: { id: string }) => n.id === selectedNode.id);
+        const workflowId = activeRun.workflowId;
+        const canResume =
+          !!workflowId &&
+          selectedIndex > 0 &&
+          (selectedNode.state === "ERROR" || selectedNode.state === "COMPLETE");
+        const handleResumeFromHere = canResume
+          ? async () => {
+              try {
+                await useRunStore.getState().resumeRun(workflowId!, activeRun.runId, selectedIndex);
+                useUIStore.getState().addToast({ type: "success", message: t("runs.resumeSuccess") });
+              } catch {
+                useUIStore.getState().addToast({ type: "error", message: t("runs.resumeFailed") });
+              }
+            }
+          : undefined;
+        return (
+          <NodeActions
+            runId={activeRun.runId}
+            nodeId={selectedNode.id}
+            nodeState={selectedNode.state}
+            isLastNode={selectedIndex === activeRun.nodes.length - 1}
+            errorKind={selectedNode.errorKind}
+            errorMessage={selectedNode.errorMessage}
+            onResumeFromHere={handleResumeFromHere}
+          />
+        );
+      })()}
     </div>
   );
 }

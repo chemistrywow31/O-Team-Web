@@ -7,13 +7,96 @@
 .workspace-viewer__tree {
   width: 240px;
   flex-shrink: 0;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border-right: 1px solid rgba(255, 255, 255, 0.1);
   background: var(--color-surface);
 }
 
+.workspace-viewer__tree-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.workspace-viewer__tree-head-label {
+  font-family: var(--font-heading, var(--font-mono, monospace));
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.workspace-viewer__tree-collapse-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 120ms ease;
+  font-family: inherit;
+}
+
+.workspace-viewer__tree-collapse-btn:hover {
+  color: var(--color-text);
+  border-color: var(--color-acid, #c8ff00);
+}
+
+/* Make the actual tree fill the remaining space inside the column */
+.workspace-viewer__tree > .file-tree,
+.workspace-viewer__tree > .workspace-viewer__placeholder,
+.workspace-viewer__tree > .workspace-viewer__error {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Collapsed state — narrow rail with vertical label */
+.workspace-viewer__tree-rail {
+  width: 28px;
+  flex-shrink: 0;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  font-family: inherit;
+  transition: all 120ms ease;
+}
+
+.workspace-viewer__tree-rail:hover {
+  color: var(--color-text);
+  background: var(--color-surface-warm, var(--color-surface));
+}
+
+.workspace-viewer__tree-rail-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-heading, var(--font-mono, monospace));
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .workspace-viewer__preview {
   flex: 1;
+  min-width: 0;
   overflow-y: auto;
   background: var(--color-asphalt, #0f0f23);
 }

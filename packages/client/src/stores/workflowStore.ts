@@ -12,7 +12,7 @@ const DEFAULT_NODE_CONFIG: NodeConfig = {
   readPaths: [],
   writePaths: [],
   autoProceed: true,
-  timeoutSeconds: 300,
+  timeoutSeconds: 0,
   envOverrides: {},
   prompt: "",
 };
@@ -41,7 +41,9 @@ interface WorkflowStore {
   updateNodes: (nodes: WorkflowNode[]) => void;
   updateEdges: (edges: WorkflowEdge[]) => void;
   updateNodeConfig: (nodeId: string, config: Partial<NodeConfig>) => void;
+  updateNodeLabel: (nodeId: string, label: string) => void;
   addNode: (teamId: string, teamSlug: string, teamName: string, position: { x: number; y: number }) => void;
+  addPromptNode: (label: string, prompt: string, position: { x: number; y: number }) => void;
   deleteElements: (nodeIds: string[], edgeIds: string[]) => void;
   undoDelete: () => void;
   fetchWorkflowList: (isTemplate: boolean) => Promise<Workflow[]>;
@@ -153,6 +155,34 @@ export const useWorkflowStore = create<WorkflowStore>()((set, get) => ({
     };
     set((state) => ({
       nodes: [...state.nodes, newNode],
+      isDirty: true,
+    }));
+  },
+
+  addPromptNode: (
+    label: string,
+    prompt: string,
+    position: { x: number; y: number }
+  ): void => {
+    const newNode: WorkflowNode = {
+      id: nanoid(),
+      teamId: "__prompt__",
+      teamSlug: "__prompt__",
+      label: label || "Prompt Step",
+      position,
+      config: { ...DEFAULT_NODE_CONFIG, prompt },
+    };
+    set((state) => ({
+      nodes: [...state.nodes, newNode],
+      isDirty: true,
+    }));
+  },
+
+  updateNodeLabel: (nodeId: string, label: string): void => {
+    set((state) => ({
+      nodes: state.nodes.map((n) =>
+        n.id === nodeId ? { ...n, label } : n,
+      ),
       isDirty: true,
     }));
   },

@@ -1,67 +1,191 @@
 .list {
-  padding: 12px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 16px 20px 20px;
   border-bottom: 1px solid var(--color-border);
+  counter-reset: step;
 }
 
-.nodeRow {
-  margin-bottom: 4px;
-  border-radius: 4px;
-}
-
-.nodeRowSkipped {
-  margin-bottom: 4px;
-  opacity: 0.4;
-  border-radius: 4px;
-}
-
-.nodeRowClickable {
-  cursor: pointer;
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 12px;
+  padding: 4px 0 16px;
+  border-radius: 6px;
   transition: background 0.12s ease;
 }
 
-.nodeRowClickable:hover {
-  background: rgba(200, 255, 0, 0.06);
+.stepLast {
+  padding-bottom: 4px;
 }
 
-.nodeRowClickable:focus-visible {
+.stepClickable {
+  cursor: pointer;
+}
+
+.stepClickable:hover {
+  background: var(--color-surface-warm, rgba(200, 255, 0, 0.06));
+}
+
+.stepClickable:focus-visible {
   outline: 2px solid var(--color-acid, #c8ff00);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
-.nodeRowSelected {
-  background: rgba(200, 255, 0, 0.12);
+.stepSelected {
+  background: var(--color-surface-sand, rgba(200, 255, 0, 0.12));
   box-shadow: inset 3px 0 0 var(--color-acid, #c8ff00);
 }
 
-.nodeMain {
+.stepRowSkipped {
+  opacity: 0.45;
+}
+
+/* ── Rail (number badge + connector line) ──────────────────────────────── */
+
+.rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.indexBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-warm, var(--color-bg));
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.connector {
+  position: absolute;
+  top: 28px;
+  bottom: -16px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--color-border);
+  z-index: 0;
+}
+
+/* ── State-specific badge / connector colors ───────────────────────────── */
+
+.stepComplete .indexBadge {
+  border-color: var(--color-state-complete, var(--color-acid));
+  color: var(--color-state-complete, var(--color-acid));
+  background: var(--color-surface-warm);
+}
+
+.stepComplete .connector {
+  background: var(--color-state-complete, var(--color-acid));
+  opacity: 0.5;
+}
+
+.stepRunning .indexBadge {
+  border-color: var(--color-state-running, var(--color-acid));
+  color: var(--color-state-running, var(--color-acid));
+  background: var(--color-surface-warm);
+  animation: stepPulse 1.3s ease-in-out infinite;
+}
+
+.stepPaused .indexBadge {
+  border-color: var(--color-state-paused, var(--color-orange));
+  color: var(--color-state-paused, var(--color-orange));
+  background: var(--color-surface-warm);
+}
+
+.stepChecking .indexBadge {
+  border-color: var(--color-state-checking, var(--color-cyan));
+  color: var(--color-state-checking, var(--color-cyan));
+  background: var(--color-surface-warm);
+}
+
+.stepError .indexBadge {
+  border-color: var(--color-state-error, var(--color-magenta));
+  color: var(--color-state-error, var(--color-magenta));
+  background: var(--color-surface-warm);
+}
+
+.stepSkipped .indexBadge,
+.stepPending .indexBadge {
+  border-style: dashed;
+  color: var(--color-text-secondary);
+}
+
+@keyframes stepPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(200, 255, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(200, 255, 0, 0);
+  }
+}
+
+/* ── Body (label + meta row) ───────────────────────────────────────────── */
+
+.body {
+  min-width: 0;
+  padding: 2px 8px 0 0;
+}
+
+.headerRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
+  min-width: 0;
 }
 
-.nodeLabel {
+.stepKicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.label {
   flex: 1;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--color-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.nodeDuration {
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding-left: 24px; /* line up under label, past the status icon */
   font-family: var(--font-mono, monospace);
   font-size: 11px;
   color: var(--color-text-secondary);
+  flex-wrap: wrap;
+}
+
+.duration {
   flex-shrink: 0;
 }
 
-.nodeCost {
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
+.cost {
   color: var(--color-acid, #c8ff00);
   white-space: nowrap;
-  margin-left: 4px;
 }
 
 .resumeBtn {
@@ -73,11 +197,10 @@
   border-radius: 3px;
   cursor: pointer;
   white-space: nowrap;
-  margin-left: 8px;
 }
 
 .resumeBtn:hover {
-  background: rgba(200, 255, 0, 0.1);
+  background: var(--color-surface-warm, rgba(200, 255, 0, 0.1));
 }
 
 .errorToggle {
@@ -95,6 +218,7 @@
 }
 
 .errorDetail {
+  margin-top: 6px;
   margin-left: 24px;
   padding: 8px 12px;
   border-left: 3px solid var(--color-state-error);
@@ -102,5 +226,4 @@
   font-family: var(--font-mono, monospace);
   font-size: 12px;
   color: var(--color-state-error);
-  margin-bottom: 4px;
 }

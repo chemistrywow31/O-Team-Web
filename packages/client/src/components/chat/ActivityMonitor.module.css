@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
-  background: #0e0e24;
+  background: var(--color-surface-muted);
   overflow-y: auto;
   height: 100%;
 }
@@ -53,8 +53,8 @@
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  background: #161636;
-  border: 1px solid #2e2e5e;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   border-left: 3px solid var(--color-acid, #c8ff00);
 }
@@ -118,8 +118,8 @@
   flex-direction: column;
   gap: 2px;
   padding: 6px 10px;
-  background: #161636;
-  border: 1px solid #2e2e5e;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   border-left: 2px solid var(--color-acid, #c8ff00);
 }

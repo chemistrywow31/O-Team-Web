@@ -1,0 +1,253 @@
+/* ── Workflow Toolbar ────────────────────────────────────────────────── */
+
+.wf-toolbar {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 10px 16px;
+  background: linear-gradient(180deg, var(--color-concrete) 0%, rgba(26, 26, 26, 0.9) 100%);
+  border-bottom: 1px solid var(--color-rust);
+  z-index: 10;
+}
+
+.wf-toolbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex: 1;
+  min-width: 0;
+}
+
+.wf-toolbar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Name ------------------------------------------------------------------ */
+
+.wf-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wf-name__button,
+.wf-name__input {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  letter-spacing: 1.2px;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  padding: 4px 6px;
+  text-transform: uppercase;
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 120ms ease;
+}
+
+.wf-name__button:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.wf-name__input {
+  cursor: text;
+  outline: none;
+  border-bottom: 1px solid var(--color-acid);
+  border-radius: 0;
+}
+
+.wf-name__dirty {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-acid);
+  box-shadow: 0 0 10px rgba(200, 255, 0, 0.8);
+  animation: dirtyPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dirtyPulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Buttons --------------------------------------------------------------- */
+
+.wf-toolbar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--color-rust);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.wf-toolbar__btn:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.wf-toolbar__btn--active {
+  color: var(--color-acid);
+  border-color: rgba(200, 255, 0, 0.5);
+  background: rgba(200, 255, 0, 0.05);
+}
+
+.wf-toolbar__btn--icon {
+  padding: 6px 8px;
+}
+
+.wf-toolbar__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wf-toolbar__btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Overflow menu --------------------------------------------------------- */
+
+.wf-toolbar__overflow {
+  position: relative;
+}
+
+.wf-toolbar__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 220px;
+  padding: 6px;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 10px;
+  box-shadow: var(--shadow-raised);
+  z-index: 20;
+  animation: menuIn 160ms var(--ease-spring);
+}
+
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wf-toolbar__menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.wf-toolbar__menu-item:hover:not(:disabled) {
+  background: rgba(200, 255, 0, 0.08);
+  color: var(--color-acid);
+}
+
+.wf-toolbar__menu-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.wf-toolbar__menu-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--color-rust);
+}
+
+/* Primary CTA ----------------------------------------------------------- */
+
+.wf-toolbar__primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  color: var(--color-asphalt);
+  background: var(--color-acid);
+  border: 1px solid var(--color-acid);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 160ms var(--ease-spring);
+  text-transform: uppercase;
+  box-shadow: 0 0 0 rgba(200, 255, 0, 0);
+}
+
+.wf-toolbar__primary:hover:not(:disabled) {
+  background: #d6ff26;
+  transform: translateY(-1px);
+  box-shadow: var(--glow-acid);
+}
+
+.wf-toolbar__primary--dirty {
+  background: linear-gradient(135deg, var(--color-acid) 0%, var(--color-cyan) 100%);
+  box-shadow: 0 0 14px rgba(200, 255, 0, 0.3);
+  animation: primaryDirtyPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes primaryDirtyPulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(200, 255, 0, 0.3); }
+  50% { box-shadow: 0 0 22px rgba(200, 255, 0, 0.55); }
+}
+
+.wf-toolbar__primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: var(--color-rust);
+  border-color: var(--color-rust);
+  color: var(--color-text-secondary);
+  box-shadow: none;
+  animation: none;
+}
+
+.wf-toolbar__primary svg {
+  width: 14px;
+  height: 14px;
+}
+
+.wf-toolbar__primary-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-asphalt);
+  animation: runningPulse 1s ease-in-out infinite;
+}
+
+@keyframes runningPulse {
+  0%, 100% { opacity: 0.5; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Responsive ------------------------------------------------------------ */
+
+@media (max-width: 720px) {
+  .wf-toolbar__btn span,
+  .wf-toolbar__primary span {
+    display: none;
+  }
+}

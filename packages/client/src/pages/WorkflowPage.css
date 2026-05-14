@@ -1,0 +1,69 @@
+/* ── Workflow Page ──────────────────────────────────────────────────── */
+
+.workflow-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--topnav-height));
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.workflow-page__body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workflow-page__canvas {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  background: var(--pin-fog);
+}
+
+/* Canvas empty state --------------------------------------------------- */
+
+.workflow-canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  gap: 8px;
+}
+
+.workflow-canvas-empty__icon {
+  width: 80px;
+  height: 80px;
+  color: var(--color-text-secondary);
+  opacity: 0.35;
+  margin-bottom: 12px;
+}
+
+.workflow-canvas-empty__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.workflow-canvas-empty__title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--pin-olive-gray);
+  margin: 0;
+}
+
+.workflow-canvas-empty__sub {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+  max-width: 320px;
+  margin: 0;
+  padding: 0 var(--space-lg);
+}

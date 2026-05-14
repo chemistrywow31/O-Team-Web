@@ -8,6 +8,7 @@ import { chatPtyManager } from "./chat-pty-manager.js";
 import { assembleCommand, expandNodeRefs } from "./command-assembler.js";
 import { JsonStreamParser, isComplete } from "./json-stream-parser.js";
 import { setupContext, relayOutput, verifyOutputExists } from "./context-relay.js";
+import { isPromptNode as isPromptNodeSentinel } from "./prompt-node.js";
 import { transitionNode } from "./node-state-machine.js";
 import { emitRunState, emitPtyOutput, emitRunComplete, emitChatMessage, emitChatComplete, emitNodeActivity, emitAgentActivity, emitNodeState } from "../socket/run-events.js";
 import { EventLogger } from "./event-logger.js";
@@ -53,6 +54,17 @@ export class WorkflowRunner {
   private agentRegistry: Map<string, { name: string; type: string; taskId: string }> = new Map();
 
   /**
+   * Last `chat:complete` payload per running node, keyed by `runId:nodeId`.
+   * When a node's process exits non-zero, we look up this entry to classify
+   * the failure (e.g. CONTEXT_OVERFLOW) and surface a tailored error to the
+   * UI. Cleared on transition out of the error path.
+   */
+  private lastCompleteByNode: Map<
+    string,
+    { isError: boolean; result: string; errorKind?: import("@o-team/shared").NodeErrorKind }
+  > = new Map();
+
+  /**
    * Start a workflow run by loading the Run document and executing the first node.
    *
    * @param runId - The run ID to start
@@ -67,8 +79,9 @@ export class WorkflowRunner {
 
     logger.info("WorkflowRunner starting", { runId });
 
-    // Clear agent registry for fresh run
+    // Clear agent registry + last-complete cache for fresh run
     this.agentRegistry.clear();
+    this.lastCompleteByNode.clear();
 
     // Update Run state to RUNNING with startedAt
     const startedAt = new Date();
@@ -502,6 +515,7 @@ export class WorkflowRunner {
       try {
         await transitionNode(runId, runningNode.id, "RUNNING", "ERROR", {
           errorMessage: "Cancelled by user",
+          errorKind: "GENERIC",
           finishedAt: new Date(),
         });
       } catch {
@@ -573,18 +587,34 @@ export class WorkflowRunner {
     // nodes still pull it from the workflow snapshot config.
     const snapshotNode = run.workflowSnapshot.nodes.find((n) => n.id === node.id);
     const nodeTyped = node as RunNode & { nodeType?: string; model?: string; effort?: string; prompt?: string };
-    const isPromptNode = nodeTyped.nodeType === "prompt";
+    // A node is "prompt-kind" if the run snapshot tagged it so OR if the
+    // workflow node carried the sentinel slug (legacy / cross-path safety).
+    const isPromptNode =
+      nodeTyped.nodeType === "prompt" || isPromptNodeSentinel(nodeTyped as { teamId?: string; teamSlug?: string });
     let nodePrompt = isPromptNode
       ? (nodeTyped.prompt ?? "")
       : ((snapshotNode?.config as Record<string, unknown>)?.prompt as string) || "";
 
-    // Chain prompts may reference earlier steps' outputs — expand those before
-    // the suffixes get appended by assembleCommand.
-    if (isPromptNode && nodePrompt) {
-      const priorIds = run.nodes.slice(0, nodeIndex).map((n) => n.id);
-      // Run-scoped workspace root: `<DATA_ROOT>/runs/<runId>/workspace`.
-      const workspaceRoot = (run as unknown as { workspaceRoot: string }).workspaceRoot;
-      nodePrompt = await expandNodeRefs(nodePrompt, workspaceRoot, run.runId, priorIds);
+    // Prepend the run-scoped initialInput onto the first node only. This is
+    // the ad-hoc "what do I want this run to accomplish" text the user types
+    // in RunControls at Run time; it coexists with the node's saved prompt.
+    if (nodeIndex === 0) {
+      const initialInput = ((run as unknown as { initialInput?: string }).initialInput ?? "").trim();
+      if (initialInput) {
+        nodePrompt = nodePrompt ? `${initialInput}\n\n${nodePrompt}` : initialInput;
+      }
+    }
+
+    // Expand {{node:<id>}} / {{node:<label>}} / {{step:N}} references against
+    // prior nodes' output.md. Applies to both prompt and team nodes — the
+    // context-relay layout is identical (output at <workingDir>/<runId>/output.md).
+    if (nodePrompt) {
+      const priorNodes = run.nodes.slice(0, nodeIndex).map((n) => ({
+        id: n.id,
+        workingDir: n.workingDir,
+        label: n.label,
+      }));
+      nodePrompt = await expandNodeRefs(nodePrompt, run.runId, priorNodes);
     }
 
     // Assemble command from autoProceed + prompt (fallback to stored command if command is set)
@@ -603,7 +633,7 @@ export class WorkflowRunner {
         hasUpstream,
         isLastNode,
         false,
-        { model: nodeTyped.model, entrySkill },
+        { model: nodeTyped.model, entrySkill, isPromptKind: isPromptNode },
       );
       effectiveCommand = assembled.command;
       fullPromptText = assembled.fullPrompt;
@@ -680,6 +710,14 @@ export class WorkflowRunner {
           emitChatComplete(run.runId, node.id, parsed);
           // Persist cost/duration from chat:complete to RunNode
           void this.persistNodeCost(run.runId, node.id, parsed.costUsd, parsed.durationMs);
+          // Remember the last complete payload so handleNodeExit can classify
+          // non-zero exits as CONTEXT_OVERFLOW / GENERIC when the CLI reported
+          // the failure via `is_error: true` in the result frame.
+          this.lastCompleteByNode.set(`${run.runId}:${node.id}`, {
+            isError: parsed.isError,
+            result: parsed.result,
+            errorKind: parsed.errorKind,
+          });
         } else if (Array.isArray(parsed)) {
           for (const msg of parsed) {
             emitChatMessage(run.runId, node.id, msg);
@@ -738,6 +776,7 @@ export class WorkflowRunner {
           await chatPtyManager.killChat(run.runId, node.id);
           await transitionNode(run.runId, node.id, "RUNNING", "ERROR", {
             errorMessage: `Execution timeout (${node.timeoutSeconds}s)`,
+            errorKind: "GENERIC",
           });
           await RunModel.updateOne(
             { runId: run.runId },
@@ -757,9 +796,10 @@ export class WorkflowRunner {
    * skill could not be detected at import time.
    */
   private async resolveEntrySkill(
-    node: { teamId?: string; nodeType?: string },
+    node: { teamId?: string; teamSlug?: string; nodeType?: string },
   ): Promise<string | null> {
     if (node.nodeType === "prompt") return null;
+    if (isPromptNodeSentinel(node)) return null;
     if (!node.teamId) return null;
     try {
       const team = await TeamModel.findById(node.teamId).select("entrySkill").lean().exec();
@@ -855,6 +895,7 @@ export class WorkflowRunner {
           await transitionNode(runId, nodeId, "CHECKING", "ERROR", {
             errorMessage:
               "Node exited without producing output.md. Downstream nodes need this handoff file — check the node's prompt and rerun.",
+            errorKind: "GENERIC",
             finishedAt,
           });
           await RunModel.updateOne({ runId }, { $set: { state: "PAUSED" } });
@@ -908,9 +949,24 @@ export class WorkflowRunner {
 
       logger.info("Run paused for review", { runId, nodeId, isLastNode });
     } else {
-      // Non-zero exit: CHECKING -> ERROR
-      const errorMessage = `Process exited with code ${exitCode}`;
-      await transitionNode(runId, nodeId, "CHECKING", "ERROR", { errorMessage, finishedAt });
+      // Non-zero exit: CHECKING -> ERROR. Enrich with the last chat:complete
+      // payload so the UI can distinguish context-overflow from generic
+      // failures and surface a one-click resume.
+      const cacheKey = `${runId}:${nodeId}`;
+      const lastComplete = this.lastCompleteByNode.get(cacheKey);
+      this.lastCompleteByNode.delete(cacheKey);
+
+      const cliErrorText = lastComplete?.isError ? lastComplete.result.trim() : "";
+      const errorKind = lastComplete?.errorKind ?? "GENERIC";
+      const errorMessage = cliErrorText
+        ? cliErrorText.slice(0, 500)
+        : `Process exited with code ${exitCode}`;
+
+      await transitionNode(runId, nodeId, "CHECKING", "ERROR", {
+        errorMessage,
+        errorKind,
+        finishedAt,
+      });
 
       // Pause the run
       await RunModel.updateOne(

@@ -36,14 +36,17 @@
 }
 
 .agent-node__auto-badge {
-  margin-top: 6px;
-  display: inline-block;
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  padding: 2px 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--color-acid);
-  border: 1px solid var(--color-acid);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--color-asphalt);
+  background: var(--color-acid);
   border-radius: 3px;
-  padding: 1px 5px;
+  box-shadow: 0 0 10px rgba(200, 255, 0, 0.4);
 }
 
 .agent-node__stats {

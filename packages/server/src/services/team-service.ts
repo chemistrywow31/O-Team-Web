@@ -7,7 +7,8 @@ import { TeamModel } from "../models/team.model.js";
 import { generateUniqueSlug } from "../utils/slug.js";
 import { parseName, parsePreview, countAgents } from "../utils/claude-md-parser.js";
 import { detectEntrySkill } from "../utils/entry-skill-detector.js";
-import { detectClaudeAssets } from "../utils/claude-assets-detector.js";
+import { detectClaudeAssets, readClaudeAssetDetail } from "../utils/claude-assets-detector.js";
+import type { ClaudeAssetDetail, ClaudeAssetKind } from "@o-team/shared";
 import { validateZip } from "./zip-validator.js";
 import { config } from "../config.js";
 import { logger } from "../logger.js";
@@ -515,7 +516,53 @@ export class TeamService {
       // CLAUDE.md missing on disk is acceptable — return empty string
     }
 
-    return { ...team, claudeMdFull } as Team & { claudeMdFull: string };
+    // Backfill claudeAssets when the field is missing OR cached as empty.
+    // Empty-object cache happens when a team was imported before .claude/ was
+    // populated on disk; the previous `if (!claudeAssets)` check missed this
+    // because `{agents:[], skills:[], rules:[]}` is truthy.
+    let claudeAssets = team.claudeAssets;
+    const cacheIsEmpty =
+      !claudeAssets ||
+      (claudeAssets.agents.length === 0 &&
+        claudeAssets.skills.length === 0 &&
+        claudeAssets.rules.length === 0);
+    if (cacheIsEmpty) {
+      try {
+        const fresh = await detectClaudeAssets(team.fsPath);
+        if (fresh.agents.length || fresh.skills.length || fresh.rules.length) {
+          claudeAssets = fresh;
+          await TeamModel.findByIdAndUpdate(teamId, { $set: { claudeAssets: fresh } }).exec();
+        } else if (!claudeAssets) {
+          claudeAssets = fresh;
+        }
+      } catch (err) {
+        logger.warn("claudeAssets backfill failed", { teamId, err });
+      }
+    }
+
+    return { ...team, claudeAssets, claudeMdFull } as Team & { claudeMdFull: string };
+  }
+
+  /**
+   * Read full content of one `.claude/` asset (agent / skill / rule).
+   *
+   * @throws ServiceError TEAM_NOT_FOUND when the team id is unknown
+   * @throws ServiceError ASSET_NOT_FOUND when the file is missing or unreadable
+   */
+  static async getAsset(
+    teamId: string,
+    kind: ClaudeAssetKind,
+    name: string,
+  ): Promise<ClaudeAssetDetail> {
+    const team = await TeamModel.findById(teamId).lean().exec();
+    if (!team) {
+      throw new ServiceError("TEAM_NOT_FOUND", "Team not found", 404);
+    }
+    const detail = await readClaudeAssetDetail(team.fsPath, kind, name);
+    if (!detail) {
+      throw new ServiceError("ASSET_NOT_FOUND", "Asset not found", 404);
+    }
+    return detail;
   }
 
   /**

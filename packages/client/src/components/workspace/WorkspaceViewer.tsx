@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import type { FileNode, WorkspaceChangeEvent } from "@o-team/shared";
+import type { FileNode, RunNode, WorkspaceChangeEvent } from "@o-team/shared";
 import { fetchWorkspaceTree, fetchDirectoryTree } from "../../lib/workspace-api";
 import { FileTree } from "./FileTree";
-import type { FileSelection } from "./FileTree";
+import type { FileSelection, TopLevelLabel } from "./FileTree";
 import { FilePreview } from "./FilePreview";
 import { Skeleton } from "../ui/Skeleton";
 import "./WorkspaceViewer.css";
@@ -20,6 +20,17 @@ export interface WorkspaceViewerProps {
   runId?: string;
   /** Absolute directory path to browse (direct directory mode, for team preview) */
   directoryPath?: string;
+  /**
+   * Run nodes (in execution order). When provided, top-level workspace folders
+   * whose basename equals a node's id are relabeled as "Step N · <node.label>"
+   * and reordered to match the timeline.
+   */
+  nodes?: RunNode[];
+  /**
+   * Currently selected node id. The matching top-level folder is auto-expanded
+   * and visually highlighted as the active step, mirroring the timeline state.
+   */
+  activeNodeId?: string | null;
 }
 
 /**
@@ -31,7 +42,12 @@ export interface WorkspaceViewerProps {
  * In direct directory mode: fetches the directory tree on mount (no live updates).
  * File selection passes absolutePath to FilePreview.
  */
-export function WorkspaceViewer({ runId, directoryPath }: WorkspaceViewerProps): JSX.Element {
+export function WorkspaceViewer({
+  runId,
+  directoryPath,
+  nodes,
+  activeNodeId,
+}: WorkspaceViewerProps): JSX.Element {
   const { t } = useTranslation();
   const [tree, setTree] = useState<FileNode[]>([]);
   const [selectedFile, setSelectedFile] = useState<FileSelection | null>(null);
@@ -39,8 +55,25 @@ export function WorkspaceViewer({ runId, directoryPath }: WorkspaceViewerProps):
   const [treeError, setTreeError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [deletedFile, setDeletedFile] = useState<string | null>(null);
+  const [isTreeCollapsed, setIsTreeCollapsed] = useState(false);
 
   const isDirectoryMode = !runId && !!directoryPath;
+
+  // Build the basename → step-label map. Folders matching a node's id will be
+  // rendered as "Step N · <node.label>" and sorted by step ordinal in FileTree.
+  const topLevelLabels = useMemo<Record<string, TopLevelLabel> | undefined>(() => {
+    if (!nodes || nodes.length === 0) return undefined;
+    const map: Record<string, TopLevelLabel> = {};
+    nodes.forEach((node, index) => {
+      map[node.id] = {
+        stepIndex: index + 1,
+        label: node.label || node.id,
+      };
+    });
+    return map;
+  }, [nodes]);
+
+  const activeTopLevelKey = activeNodeId ?? null;
 
   const loadTree = useCallback(async (): Promise<void> => {
     try {
@@ -119,7 +152,55 @@ export function WorkspaceViewer({ runId, directoryPath }: WorkspaceViewerProps):
 
   return (
     <div className="workspace-viewer">
+      {isTreeCollapsed ? (
+        <button
+          type="button"
+          className="workspace-viewer__tree-rail"
+          onClick={() => setIsTreeCollapsed(false)}
+          aria-label={t("workspace.expandTree")}
+          title={t("workspace.expandTree")}
+          data-testid="workspace-tree-expand"
+        >
+          <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M6 3l5 5-5 5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="workspace-viewer__tree-rail-label">
+            {t("workspace.filesLabel")}
+          </span>
+        </button>
+      ) : (
       <div className="workspace-viewer__tree">
+        <div className="workspace-viewer__tree-head">
+          <span className="workspace-viewer__tree-head-label">
+            {t("workspace.filesLabel")}
+          </span>
+          <button
+            type="button"
+            className="workspace-viewer__tree-collapse-btn"
+            onClick={() => setIsTreeCollapsed(true)}
+            aria-label={t("workspace.collapseTree")}
+            title={t("workspace.collapseTree")}
+            data-testid="workspace-tree-collapse"
+          >
+            <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M10 3l-5 5 5 5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
         {isTreeLoading && (
           <div className="workspace-viewer__placeholder">
             <div style={{ padding: "8px 12px", display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -142,9 +223,22 @@ export function WorkspaceViewer({ runId, directoryPath }: WorkspaceViewerProps):
             tree={tree}
             selectedPath={selectedFile?.path ?? null}
             onSelectFile={handleSelectFile}
+            topLevelLabels={topLevelLabels}
+            activeTopLevelKey={activeTopLevelKey}
+            fileHref={
+              runId
+                ? (file) =>
+                    `/preview/run/${encodeURIComponent(runId)}/${file.path
+                      .split("/")
+                      .map(encodeURIComponent)
+                      .join("/")}`
+                : undefined
+            }
+            openInNewTabLabel={t("workspace.openInNewTab")}
           />
         )}
       </div>
+      )}
       <div className="workspace-viewer__preview">
         {deletedFile && !selectedFile && (
           <div className="workspace-viewer__deleted">

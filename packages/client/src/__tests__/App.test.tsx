@@ -82,6 +82,25 @@ vi.mock("../lib/runs-api", () => ({
   approveNode: vi.fn(),
   rerunNode: vi.fn(),
   cancelRun: vi.fn(),
+  fetchRuns: vi.fn().mockResolvedValue({ runs: [], total: 0 }),
+  fetchDashboardRuns: vi.fn().mockResolvedValue({ runs: [] }),
+}));
+
+vi.mock("../lib/workflows-api", () => ({
+  fetchWorkflows: vi.fn().mockResolvedValue([]),
+  fetchWorkflow: vi.fn(),
+  createWorkflow: vi.fn(),
+  updateWorkflow: vi.fn(),
+  deleteWorkflow: vi.fn(),
+}));
+
+vi.mock("../lib/teams-api", () => ({
+  fetchTeams: vi.fn().mockResolvedValue([]),
+  fetchTeamDetail: vi.fn(),
+}));
+
+vi.mock("../lib/onboarding-api", () => ({
+  fetchOnboardingStatus: vi.fn().mockResolvedValue({ needsOnboarding: false }),
 }));
 
 import { App } from "../App";
@@ -100,22 +119,25 @@ describe("App", () => {
     expect(document.querySelector(".app-layout")).toBeTruthy();
   });
 
-  it("renders Sidebar element", () => {
+  it("renders TopNav element", () => {
     render(
       <MemoryRouter>
         <App />
       </MemoryRouter>
     );
-    expect(document.querySelector(".sidebar")).toBeTruthy();
+    expect(document.querySelector(".topnav")).toBeTruthy();
   });
 
-  it("navigates to /teams by default", () => {
+  it("exposes primary nav destinations", () => {
     render(
       <MemoryRouter initialEntries={["/"]}>
         <App />
       </MemoryRouter>
     );
-    expect(document.querySelector("h1")?.textContent).toBe("Teams");
+    // Smoke check that the new 3-destination top nav is wired up.
+    expect(document.querySelector("[data-testid='nav-home']")).toBeTruthy();
+    expect(document.querySelector("[data-testid='nav-workflow']")).toBeTruthy();
+    expect(document.querySelector("[data-testid='nav-activity']")).toBeTruthy();
   });
 });
 

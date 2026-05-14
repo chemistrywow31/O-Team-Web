@@ -70,7 +70,6 @@ describe("NodeActions", () => {
     expect(screen.getByTestId("view-prompt-btn")).toBeDefined();
     expect(screen.queryByText("Approve")).toBeNull();
     expect(screen.queryByText("Rerun")).toBeNull();
-    expect(screen.queryByTestId("edit-output-btn")).toBeNull();
     expect(screen.queryByTestId("skip-btn")).toBeNull();
   });
 
@@ -149,25 +148,18 @@ describe("NodeActions", () => {
     // Rerun should also show since PAUSED_FOR_REVIEW is rerunnable
   });
 
-  it("shows Edit Output button when node state is PAUSED_FOR_REVIEW", () => {
-    render(<NodeActions runId="run-1" nodeId="node-1" nodeState="PAUSED_FOR_REVIEW" />);
-    expect(screen.getByTestId("edit-output-btn")).toBeDefined();
-  });
-
   it("shows Skip button when node state is PAUSED_FOR_REVIEW", () => {
     render(<NodeActions runId="run-1" nodeId="node-1" nodeState="PAUSED_FOR_REVIEW" />);
     expect(screen.getByTestId("skip-btn")).toBeDefined();
   });
 
-  it("does not show Edit Output or Skip for ERROR state", () => {
+  it("does not show Skip for ERROR state", () => {
     render(<NodeActions runId="run-1" nodeId="node-1" nodeState="ERROR" />);
-    expect(screen.queryByTestId("edit-output-btn")).toBeNull();
     expect(screen.queryByTestId("skip-btn")).toBeNull();
   });
 
-  it("does not show Edit Output or Skip for COMPLETE state", () => {
+  it("does not show Skip for COMPLETE state", () => {
     render(<NodeActions runId="run-1" nodeId="node-1" nodeState="COMPLETE" />);
-    expect(screen.queryByTestId("edit-output-btn")).toBeNull();
     expect(screen.queryByTestId("skip-btn")).toBeNull();
   });
 
@@ -201,5 +193,70 @@ describe("NodeActions", () => {
 
     expect(window.confirm).toHaveBeenCalled();
     expect(mockSkip).not.toHaveBeenCalled();
+  });
+
+  describe("error banner", () => {
+    it("does not render a banner for non-ERROR states", () => {
+      render(<NodeActions runId="run-1" nodeId="node-1" nodeState="RUNNING" />);
+      expect(screen.queryByTestId("node-error-banner")).toBeNull();
+    });
+
+    it("renders a generic banner for ERROR without errorKind", () => {
+      render(
+        <NodeActions
+          runId="run-1"
+          nodeId="node-1"
+          nodeState="ERROR"
+          errorMessage="Process exited with code 1"
+        />,
+      );
+      const banner = screen.getByTestId("node-error-banner");
+      expect(banner.getAttribute("data-error-kind")).toBe("GENERIC");
+      expect(banner.className).not.toContain("node-actions__error-banner--overflow");
+      expect(screen.getByText("Process exited with code 1")).toBeDefined();
+    });
+
+    it("renders the context-overflow banner and promotes the resume CTA when errorKind is CONTEXT_OVERFLOW", () => {
+      const onResumeFromHere = vi.fn();
+      render(
+        <NodeActions
+          runId="run-1"
+          nodeId="node-1"
+          nodeState="ERROR"
+          errorKind="CONTEXT_OVERFLOW"
+          errorMessage="Prompt is too long"
+          onResumeFromHere={onResumeFromHere}
+        />,
+      );
+
+      const banner = screen.getByTestId("node-error-banner");
+      expect(banner.getAttribute("data-error-kind")).toBe("CONTEXT_OVERFLOW");
+      expect(banner.className).toContain("node-actions__error-banner--overflow");
+
+      // Title reflects overflow, body is the friendly recovery copy (not the raw CLI message).
+      expect(screen.getByText("Context window overflowed")).toBeDefined();
+      expect(screen.queryByText("Prompt is too long")).toBeNull();
+
+      // Resume button gets the primary style so it's the obvious next action.
+      const resumeBtn = screen.getByTestId("resume-from-here-btn");
+      expect(resumeBtn.className).toContain("node-actions__btn--primary");
+    });
+
+    it("keeps resume CTA non-primary for GENERIC errors", () => {
+      const onResumeFromHere = vi.fn();
+      render(
+        <NodeActions
+          runId="run-1"
+          nodeId="node-1"
+          nodeState="ERROR"
+          errorKind="GENERIC"
+          errorMessage="Node exited without producing output.md"
+          onResumeFromHere={onResumeFromHere}
+        />,
+      );
+
+      const resumeBtn = screen.getByTestId("resume-from-here-btn");
+      expect(resumeBtn.className).not.toContain("node-actions__btn--primary");
+    });
   });
 });

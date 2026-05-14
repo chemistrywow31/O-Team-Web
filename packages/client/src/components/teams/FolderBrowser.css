@@ -10,7 +10,7 @@
   gap: 2px;
   overflow-x: auto;
   padding: 6px 8px;
-  background: var(--color-asphalt);
+  background: var(--color-surface-muted);
   border: 1px solid var(--color-rust);
   border-radius: 6px;
   white-space: nowrap;
@@ -49,7 +49,7 @@
 .folder-browser__tree {
   max-height: 280px;
   overflow-y: auto;
-  background: var(--color-asphalt);
+  background: var(--color-surface-muted);
   border: 1px solid var(--color-rust);
   border-radius: 6px;
   padding: 4px 0;
@@ -60,7 +60,7 @@
 }
 
 .folder-browser__tree::-webkit-scrollbar-track {
-  background: var(--color-asphalt);
+  background: var(--color-surface-muted);
 }
 
 .folder-browser__tree::-webkit-scrollbar-thumb {
@@ -168,4 +168,123 @@
   background: rgba(255, 0, 128, 0.08);
   border: 1px solid var(--color-magenta);
   border-radius: 6px;
+}
+
+.folder-browser__recent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-rust);
+  border-radius: 6px;
+}
+
+.folder-browser__recent-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.folder-browser__recent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.folder-browser__recent-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 999px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.folder-browser__recent-chip:hover {
+  border-color: var(--color-acid);
+}
+
+.folder-browser__recent-chip-open {
+  background: none;
+  border: none;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 3px 8px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-browser__recent-chip-open:hover {
+  color: var(--color-acid);
+}
+
+.folder-browser__recent-chip-remove {
+  background: none;
+  border: none;
+  border-left: 1px solid var(--color-rust);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 2px 7px;
+  font-size: 13px;
+  line-height: 1;
+  transition: color 0.15s, background 0.15s;
+}
+
+.folder-browser__recent-chip-remove:hover {
+  color: var(--color-magenta);
+  background: rgba(255, 0, 128, 0.08);
+}
+
+.folder-browser__filter-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.folder-browser__filter {
+  flex: 1;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-rust);
+  border-radius: 6px;
+  padding: 6px 28px 6px 10px;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.folder-browser__filter:focus {
+  border-color: var(--color-acid);
+}
+
+.folder-browser__filter::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.folder-browser__filter-clear {
+  position: absolute;
+  right: 6px;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.folder-browser__filter-clear:hover {
+  color: var(--color-text);
+  background: rgba(163, 230, 53, 0.08);
 }

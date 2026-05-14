@@ -28,6 +28,26 @@ export async function setupContext(workingDir: string, runId: string): Promise<v
 }
 
 /**
+ * Checks whether a completed node produced `output.md` in its run-scoped dir.
+ *
+ * @param workingDir - The node's working directory (team fsPath)
+ * @param runId - The run ID
+ * @returns true if output.md exists, false otherwise
+ */
+export async function verifyOutputExists(
+  workingDir: string,
+  runId: string,
+): Promise<boolean> {
+  const outputPath = path.join(workingDir, runId, "output.md");
+  try {
+    await stat(outputPath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Copies output.md from a completed node's run-scoped directory to the next
  * node's run-scoped input.md. Returns false gracefully when output.md does not exist.
  *

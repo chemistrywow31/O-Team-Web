@@ -1,0 +1,218 @@
+.schedule-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.schedule-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  background: var(--color-concrete);
+  border: 1px solid var(--color-rust);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.schedule-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-rust);
+}
+
+.schedule-dialog__title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  margin: 0;
+  color: var(--color-text);
+}
+
+.schedule-dialog__close {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 6px;
+}
+
+.schedule-dialog__close:hover {
+  color: var(--color-text);
+}
+
+.schedule-dialog__body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schedule-dialog__label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.schedule-dialog__input {
+  background: var(--color-asphalt);
+  border: 1px solid var(--color-rust);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.schedule-dialog__input:focus {
+  border-color: var(--color-acid);
+}
+
+.schedule-dialog__input--mono {
+  font-family: var(--font-mono);
+}
+
+.schedule-dialog__input--textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.schedule-dialog__hint {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  text-transform: none;
+  letter-spacing: normal;
+  opacity: 0.8;
+}
+
+.schedule-dialog__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.schedule-dialog__preset {
+  background: var(--color-asphalt);
+  border: 1px solid var(--color-rust);
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: var(--color-text);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.schedule-dialog__preset:hover {
+  border-color: var(--color-acid);
+  color: var(--color-acid);
+}
+
+.schedule-dialog__preset--active {
+  border-color: var(--color-acid);
+  color: var(--color-acid);
+}
+
+.schedule-dialog__mode-row {
+  display: flex;
+  gap: 6px;
+}
+
+.schedule-dialog__mode-btn {
+  flex: 1;
+  background: var(--color-asphalt);
+  border: 1px solid var(--color-rust);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.schedule-dialog__mode-btn--active {
+  border-color: var(--color-acid);
+  color: var(--color-acid);
+}
+
+.schedule-dialog__checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.schedule-dialog__checkbox input[type="checkbox"] {
+  accent-color: var(--color-acid);
+}
+
+.schedule-dialog__error {
+  background: rgba(255, 0, 128, 0.08);
+  border: 1px solid var(--color-magenta, #ff0080);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--color-magenta, #ff0080);
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.schedule-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--color-rust);
+}
+
+.schedule-dialog__btn {
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--color-rust);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.schedule-dialog__btn--secondary {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.schedule-dialog__btn--secondary:hover {
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.schedule-dialog__btn--primary {
+  background: var(--color-acid);
+  border-color: var(--color-acid);
+  color: var(--color-asphalt);
+}
+
+.schedule-dialog__btn--primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.schedule-dialog__btn--primary:hover:not(:disabled) {
+  opacity: 0.9;
+}

@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import Markdown from "react-markdown";
+import type { ClaudeAssetKind } from "@o-team/shared";
 import { useTeamStore } from "../../stores/teamStore";
+import { AssetDetailDrawer, type AssetRef } from "./AssetDetailDrawer";
 import "./TeamDetailPanel.css";
 
 /** Color mapping for source badges in the detail panel. */
@@ -38,10 +40,16 @@ function truncatePath(path: string, maxLen: number): string {
 }
 
 /**
- * TeamDetailPanel is a right slide-in panel showing team details.
+ * TeamDetailPanel — right slide-out drawer showing team details.
  *
- * Displays team metadata, renders CLAUDE.md content as markdown,
- * and provides a delete button with confirmation step.
+ * Drawer behaviour (matches Activity RunDetailDrawer idiom):
+ *   - Slides in from the right edge (220 ms spring)
+ *   - Blurred backdrop; clicking outside closes
+ *   - Escape key closes
+ *   - Body scroll locked while open
+ *
+ * Content: team metadata, entry-skill badge, CLAUDE.md rendered as
+ * markdown, and a delete button with two-step confirmation.
  */
 export function TeamDetailPanel(): JSX.Element | null {
   const { t, i18n } = useTranslation();
@@ -51,6 +59,7 @@ export function TeamDetailPanel(): JSX.Element | null {
   const deleteTeam = useTeamStore((s) => s.deleteTeam);
 
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [selectedAsset, setSelectedAsset] = useState<AssetRef | null>(null);
 
   /** Reset delete confirmation when team changes. */
   useEffect(() => {
@@ -74,6 +83,16 @@ export function TeamDetailPanel(): JSX.Element | null {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [selectedTeam, handleClose]);
 
+  /** Lock body scroll while the drawer is open. */
+  useEffect(() => {
+    if (!selectedTeam) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [selectedTeam]);
+
   /** Handle confirmed delete action. */
   const handleConfirmDelete = useCallback(async (): Promise<void> => {
     if (!selectedTeamId) return;
@@ -83,9 +102,17 @@ export function TeamDetailPanel(): JSX.Element | null {
   if (!selectedTeam) return null;
 
   return (
-    <>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={selectedTeam.name}
+      data-testid="team-detail-drawer"
+    >
       <div className="detail-backdrop" onClick={handleClose} />
-      <aside className="detail-panel">
+      <aside
+        className="detail-panel"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="detail-panel__header">
           <h2 className="detail-panel__name">{selectedTeam.name}</h2>
           <button
@@ -137,6 +164,16 @@ export function TeamDetailPanel(): JSX.Element | null {
 
         <div className="detail-panel__divider" />
 
+        {selectedTeam.claudeAssets && (
+          <AssetSections
+            teamId={selectedTeam._id}
+            assets={selectedTeam.claudeAssets}
+            onOpen={(kind, name, displayName) =>
+              setSelectedAsset({ teamId: selectedTeam._id, kind, name, displayName })
+            }
+          />
+        )}
+
         <div className="detail-panel__markdown">
           <Markdown>{selectedTeam.claudeMdFull}</Markdown>
         </div>
@@ -168,6 +205,56 @@ export function TeamDetailPanel(): JSX.Element | null {
           )}
         </div>
       </aside>
-    </>
+      <AssetDetailDrawer asset={selectedAsset} onClose={() => setSelectedAsset(null)} />
+    </div>
+  );
+}
+
+interface AssetSectionsProps {
+  teamId: string;
+  assets: NonNullable<ReturnType<typeof useTeamStore.getState>["selectedTeam"]>["claudeAssets"];
+  onOpen: (kind: ClaudeAssetKind, name: string, displayName?: string) => void;
+}
+
+function AssetSections({ assets, onOpen }: AssetSectionsProps): JSX.Element | null {
+  const { t } = useTranslation();
+  if (!assets) return null;
+  const groups: Array<{ kind: ClaudeAssetKind; title: string; items: Array<{ name: string; displayName?: string; description?: string }> }> = [
+    { kind: "agent", title: t("teams.assetKind.agent"), items: assets.agents },
+    { kind: "skill", title: t("teams.assetKind.skill"), items: assets.skills },
+    { kind: "rule", title: t("teams.assetKind.rule"), items: assets.rules },
+  ];
+  return (
+    <div className="detail-panel__assets">
+      {groups.map((g) => (
+        g.items.length === 0 ? null : (
+          <section key={g.kind} className="detail-panel__assets-section">
+            <h3 className="detail-panel__assets-title">
+              <span>{g.title}</span>
+              <span className="detail-panel__assets-count">{g.items.length}</span>
+            </h3>
+            <ul className="detail-panel__assets-list">
+              {g.items.map((it) => (
+                <li key={it.name}>
+                  <button
+                    type="button"
+                    className="detail-panel__assets-row"
+                    onClick={() => onOpen(g.kind, it.name, it.displayName)}
+                  >
+                    <span className="detail-panel__assets-row-name">
+                      {it.displayName ?? it.name}
+                    </span>
+                    <span className="detail-panel__assets-row-slug">{it.name}</span>
+                    {it.description && (
+                      <span className="detail-panel__assets-row-desc">{it.description}</span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      ))}
+    </div>
   );
 }

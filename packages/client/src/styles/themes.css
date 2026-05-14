@@ -1,0 +1,800 @@
+/*
+ * Theme overrides.
+ *
+ * Each theme is applied via html[data-theme="<name>"] and re-declares the
+ * semantic tokens that drive the UI. The default theme (Pinterest-inspired)
+ * lives in App.css :root and is used when no data-theme is set.
+ *
+ * Themes override both colour tokens AND shape-vocabulary tokens
+ * (casing, button radius, hover transform, card shadow, canvas backdrop)
+ * so each design language reads as intended — not just recoloured.
+ */
+
+/* ============================================================
+   SPACEX — cinematic black, uppercase stencil, ghost buttons
+   ============================================================ */
+html[data-theme="spacex"] {
+  --color-bg: #000000;
+  --color-bg-canvas: #050505;
+  --color-surface: #0a0a0a;
+  --color-surface-muted: #111113;
+  --color-surface-warm: rgba(240, 240, 250, 0.04);
+  --color-surface-sand: rgba(240, 240, 250, 0.08);
+  --color-surface-inverse: #f0f0fa;
+
+  --color-border: rgba(240, 240, 250, 0.20);
+  --color-border-subtle: rgba(240, 240, 250, 0.10);
+  --color-border-hover: rgba(240, 240, 250, 0.35);
+  --color-border-strong: #f0f0fa;
+
+  --color-text: #f0f0fa;
+  --color-text-strong: #ffffff;
+  --color-text-secondary: rgba(240, 240, 250, 0.75);
+  --color-text-muted: rgba(240, 240, 250, 0.50);
+  --color-text-inverse: #000000;
+  --color-text-link: #f0f0fa;
+
+  --color-primary: rgba(240, 240, 250, 0.10);
+  --color-primary-hover: rgba(240, 240, 250, 0.20);
+  --color-primary-text: #f0f0fa;
+
+  --color-secondary: rgba(240, 240, 250, 0.06);
+  --color-secondary-hover: rgba(240, 240, 250, 0.14);
+
+  --color-focus: #f0f0fa;
+
+  /* Legacy aliases */
+  --color-asphalt: #000000;
+  --color-concrete: #0a0a0a;
+  --color-rust: rgba(240, 240, 250, 0.10);
+  --color-acid: #f0f0fa;
+  --color-magenta: #ffb0b0;
+  --color-cyan: #f0f0fa;
+  --color-orange: #f0f0fa;
+
+  /* Typography — aerospace stencil */
+  --font-heading: "Barlow Condensed", "Oswald", Inter, Arial, sans-serif;
+  --font-body: "Barlow", Inter, Arial, sans-serif;
+  --heading-casing: uppercase;
+  --heading-tracking: 0.04em;
+  --heading-leading: 1.0;
+  --heading-weight: 700;
+  --btn-casing: uppercase;
+  --btn-tracking: 0.08em;
+  --btn-weight: 700;
+  --btn-radius: 32px;
+  --btn-padding: 14px 26px;
+  --btn-hover-transform: none;
+  --btn-primary-bg: rgba(240, 240, 250, 0.10);
+  --btn-primary-text: #f0f0fa;
+  --btn-primary-hover-bg: rgba(240, 240, 250, 0.22);
+  --btn-primary-hover-text: #ffffff;
+  --btn-primary-border: 1px solid rgba(240, 240, 250, 0.35);
+
+  --card-radius: 4px;
+  --card-border: 1px solid rgba(240, 240, 250, 0.12);
+  --card-shadow: none;
+
+  --canvas-bg: #000000;
+  --canvas-dot-color: rgba(240, 240, 250, 0.08);
+
+  --topnav-bg: rgba(0, 0, 0, 0.85);
+  --topnav-text: #f0f0fa;
+  --topnav-border: rgba(240, 240, 250, 0.10);
+
+  --shadow-soft: none;
+  --shadow-raised: 0 0 0 1px rgba(240, 240, 250, 0.15);
+  --shadow-overlay: 0 0 40px rgba(0, 0, 0, 0.6);
+  --shadow-focus: 0 0 0 2px rgba(240, 240, 250, 0.45);
+}
+html[data-theme="spacex"] body {
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.02), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(255, 255, 255, 0.015), transparent 50%);
+}
+/* Remap the Pinterest palette aliases so legacy CSS (TopNav, HomePage, etc.) themes without touching its rules. */
+html[data-theme="spacex"] {
+  --pin-red: #f0f0fa;
+  --pin-red-hover: #ffffff;
+  --pin-plum-black: #f0f0fa;
+  --pin-black: #ffffff;
+  --pin-white: #0a0a0a;
+  --pin-olive-gray: rgba(240, 240, 250, 0.72);
+  --pin-warm-silver: rgba(240, 240, 250, 0.45);
+  --pin-border-disabled: rgba(240, 240, 250, 0.18);
+  --pin-hover-gray: rgba(240, 240, 250, 0.28);
+  --pin-sand: rgba(240, 240, 250, 0.08);
+  --pin-warm-light: rgba(240, 240, 250, 0.14);
+  --pin-fog: #111113;
+  --pin-warm-wash: rgba(240, 240, 250, 0.04);
+  --pin-dark-surface: #0a0a0a;
+  --pin-green: #f0f0fa;
+  --pin-green-hover: #ffffff;
+  --pin-focus-blue: #f0f0fa;
+  --pin-link-blue: #f0f0fa;
+}
+
+/* ============================================================
+   WISE — lime green, ultra-bold, scale hover
+   ============================================================ */
+html[data-theme="wise"] {
+  --color-bg: #f7f6f0;
+  --color-bg-canvas: #efede4;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f6f0;
+  --color-surface-warm: #e2f6d5;
+  --color-surface-sand: #e8ebe6;
+  --color-surface-inverse: #0e0f0c;
+
+  --color-border: rgba(14, 15, 12, 0.18);
+  --color-border-subtle: rgba(14, 15, 12, 0.10);
+  --color-border-hover: rgba(14, 15, 12, 0.30);
+  --color-border-strong: #0e0f0c;
+
+  --color-text: #0e0f0c;
+  --color-text-strong: #000000;
+  --color-text-secondary: #454745;
+  --color-text-muted: #868685;
+  --color-text-inverse: #ffffff;
+  --color-text-link: #054d28;
+
+  --color-primary: #9fe870;
+  --color-primary-hover: #cdffad;
+  --color-primary-text: #163300;
+
+  --color-secondary: #e8ebe6;
+  --color-secondary-hover: #d5dcd0;
+
+  --color-focus: #054d28;
+
+  --color-asphalt: #0e0f0c;
+  --color-concrete: #ffffff;
+  --color-rust: #e8ebe6;
+  --color-acid: #9fe870;
+  --color-magenta: #d03238;
+  --color-cyan: #054d28;
+  --color-orange: #ffc091;
+
+  --font-heading: "Archivo Black", Inter, "Helvetica Neue", Arial, sans-serif;
+  --font-body: Inter, "Helvetica Neue", Arial, sans-serif;
+  --heading-casing: none;
+  --heading-tracking: -0.01em;
+  --heading-leading: 0.88;
+  --heading-weight: 900;
+  --btn-casing: none;
+  --btn-tracking: -0.006em;
+  --btn-weight: 600;
+  --btn-radius: 9999px;
+  --btn-padding: 10px 22px;
+  --btn-hover-transform: scale(1.05);
+  --btn-primary-bg: #9fe870;
+  --btn-primary-text: #163300;
+  --btn-primary-hover-bg: #cdffad;
+  --btn-primary-hover-text: #163300;
+  --btn-primary-border: transparent;
+
+  --card-radius: 30px;
+  --card-border: 1px solid rgba(14, 15, 12, 0.12);
+  --card-shadow: rgba(14, 15, 12, 0.08) 0 0 0 1px;
+
+  --canvas-bg: #f7f6f0;
+  --canvas-dot-color: rgba(14, 15, 12, 0.08);
+
+  --topnav-bg: #ffffff;
+  --topnav-text: #0e0f0c;
+  --topnav-border: rgba(14, 15, 12, 0.10);
+
+  --shadow-soft: rgba(14, 15, 12, 0.06) 0 0 0 1px;
+  --shadow-raised: rgba(14, 15, 12, 0.12) 0 0 0 1px;
+  --shadow-overlay: 0 16px 40px rgba(14, 15, 12, 0.16);
+  --shadow-focus: 0 0 0 3px rgba(159, 232, 112, 0.45);
+}
+html[data-theme="wise"] body {
+  background-image: none;
+}
+html[data-theme="wise"] {
+  --pin-red: #9fe870;
+  --pin-red-hover: #cdffad;
+  --pin-plum-black: #0e0f0c;
+  --pin-black: #000000;
+  --pin-white: #ffffff;
+  --pin-olive-gray: #454745;
+  --pin-warm-silver: #868685;
+  --pin-border-disabled: #d5dcd0;
+  --pin-hover-gray: #bfc8b6;
+  --pin-sand: #e8ebe6;
+  --pin-warm-light: #e2f6d5;
+  --pin-fog: #f7f6f0;
+  --pin-warm-wash: #f7f6f0;
+  --pin-dark-surface: #0e0f0c;
+  --pin-green: #054d28;
+  --pin-green-hover: #073a20;
+  --pin-focus-blue: #054d28;
+  --pin-link-blue: #054d28;
+}
+
+/* ============================================================
+   CLAUDE — warm parchment, serif headlines, terracotta accent
+   ============================================================ */
+html[data-theme="claude"] {
+  --color-bg: #f5f4ed;
+  --color-bg-canvas: #ecebe3;
+  --color-surface: #faf9f5;
+  --color-surface-muted: #f0eee6;
+  --color-surface-warm: #faf9f5;
+  --color-surface-sand: #e8e6dc;
+  --color-surface-inverse: #141413;
+
+  --color-border: #e8e6dc;
+  --color-border-subtle: #f0eee6;
+  --color-border-hover: #d1cfc5;
+  --color-border-strong: #141413;
+
+  --color-text: #141413;
+  --color-text-strong: #000000;
+  --color-text-secondary: #5e5d59;
+  --color-text-muted: #87867f;
+  --color-text-inverse: #faf9f5;
+  --color-text-link: #c96442;
+
+  --color-primary: #c96442;
+  --color-primary-hover: #d97757;
+  --color-primary-text: #faf9f5;
+
+  --color-secondary: #e8e6dc;
+  --color-secondary-hover: #d1cfc5;
+
+  --color-focus: #3898ec;
+
+  --color-asphalt: #141413;
+  --color-concrete: #faf9f5;
+  --color-rust: #e8e6dc;
+  --color-acid: #c96442;
+  --color-magenta: #b53333;
+  --color-cyan: #3898ec;
+  --color-orange: #c96442;
+
+  --font-heading: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --font-body: Inter, -apple-system, "Segoe UI", Arial, sans-serif;
+  --heading-casing: none;
+  --heading-tracking: 0;
+  --heading-leading: 1.15;
+  --heading-weight: 500;
+  --btn-casing: none;
+  --btn-tracking: 0;
+  --btn-weight: 500;
+  --btn-radius: 12px;
+  --btn-padding: 10px 18px;
+  --btn-hover-transform: none;
+  --btn-primary-bg: #c96442;
+  --btn-primary-text: #faf9f5;
+  --btn-primary-hover-bg: #d97757;
+  --btn-primary-hover-text: #faf9f5;
+  --btn-primary-border: transparent;
+
+  --card-radius: 16px;
+  --card-border: 1px solid #f0eee6;
+  --card-shadow: rgba(0, 0, 0, 0.05) 0 4px 24px;
+
+  --canvas-bg: #f5f4ed;
+  --canvas-dot-color: rgba(20, 20, 19, 0.08);
+
+  --topnav-bg: #f5f4ed;
+  --topnav-text: #141413;
+  --topnav-border: #e8e6dc;
+
+  --shadow-soft: rgba(0, 0, 0, 0.04) 0 2px 12px;
+  --shadow-raised: rgba(0, 0, 0, 0.05) 0 4px 24px;
+  --shadow-overlay: rgba(0, 0, 0, 0.12) 0 16px 40px;
+  --shadow-focus: 0 0 0 3px rgba(56, 152, 236, 0.35);
+}
+html[data-theme="claude"] body {
+  background-image: none;
+}
+html[data-theme="claude"] {
+  --pin-red: #c96442;
+  --pin-red-hover: #d97757;
+  --pin-plum-black: #141413;
+  --pin-black: #000000;
+  --pin-white: #faf9f5;
+  --pin-olive-gray: #5e5d59;
+  --pin-warm-silver: #87867f;
+  --pin-border-disabled: #e8e6dc;
+  --pin-hover-gray: #d1cfc5;
+  --pin-sand: #e8e6dc;
+  --pin-warm-light: #f0eee6;
+  --pin-fog: #f5f4ed;
+  --pin-warm-wash: #faf9f5;
+  --pin-dark-surface: #141413;
+  --pin-green: #054d28;
+  --pin-green-hover: #033a1e;
+  --pin-focus-blue: #3898ec;
+  --pin-link-blue: #c96442;
+}
+
+/* ============================================================
+   PLAYSTATION — brand blue, light SST display, scale(1.2) hover
+   ============================================================ */
+html[data-theme="playstation"] {
+  --color-bg: #ffffff;
+  --color-bg-canvas: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f7fa;
+  --color-surface-warm: #f3f3f3;
+  --color-surface-sand: #e6ecf4;
+  --color-surface-inverse: #121314;
+
+  --color-border: #dedede;
+  --color-border-subtle: #eeeeee;
+  --color-border-hover: #cccccc;
+  --color-border-strong: #1f1f1f;
+
+  --color-text: #1f1f1f;
+  --color-text-strong: #000000;
+  --color-text-secondary: #6b6b6b;
+  --color-text-muted: #868e9c;
+  --color-text-inverse: #ffffff;
+  --color-text-link: #0068bd;
+
+  --color-primary: #0070cc;
+  --color-primary-hover: #1eaedb;
+  --color-primary-text: #ffffff;
+
+  --color-secondary: #f3f3f3;
+  --color-secondary-hover: #e6ecf4;
+
+  --color-focus: #0070cc;
+
+  --color-asphalt: #000000;
+  --color-concrete: #ffffff;
+  --color-rust: #f3f3f3;
+  --color-acid: #0070cc;
+  --color-magenta: #c81b3a;
+  --color-cyan: #1eaedb;
+  --color-orange: #d53b00;
+
+  --font-heading: Inter, "Helvetica Neue", Arial, sans-serif;
+  --font-body: Inter, "Helvetica Neue", Arial, sans-serif;
+  --heading-casing: none;
+  --heading-tracking: -0.005em;
+  --heading-leading: 1.25;
+  --heading-weight: 300;
+  --btn-casing: none;
+  --btn-tracking: 0.022em;
+  --btn-weight: 500;
+  --btn-radius: 9999px;
+  --btn-padding: 12px 26px;
+  --btn-hover-transform: scale(1.08);
+  --btn-primary-bg: #0070cc;
+  --btn-primary-text: #ffffff;
+  --btn-primary-hover-bg: #1eaedb;
+  --btn-primary-hover-text: #ffffff;
+  --btn-primary-border: transparent;
+
+  --card-radius: 19px;
+  --card-border: none;
+  --card-shadow: rgba(0, 0, 0, 0.08) 0 5px 9px 0;
+
+  --canvas-bg: #ffffff;
+  --canvas-dot-color: rgba(0, 0, 0, 0.06);
+
+  --topnav-bg: #000000;
+  --topnav-text: #ffffff;
+  --topnav-border: rgba(255, 255, 255, 0.1);
+
+  --shadow-soft: rgba(0, 0, 0, 0.06) 0 5px 9px;
+  --shadow-raised: rgba(0, 0, 0, 0.16) 0 5px 9px;
+  --shadow-overlay: rgba(0, 0, 0, 0.8) 0 5px 9px;
+  --shadow-focus: 0 0 0 2px #0070cc;
+}
+html[data-theme="playstation"] body {
+  background-image: none;
+}
+html[data-theme="playstation"] {
+  --pin-red: #0070cc;
+  --pin-red-hover: #1eaedb;
+  --pin-plum-black: #1f1f1f;
+  --pin-black: #000000;
+  --pin-white: #ffffff;
+  --pin-olive-gray: #6b6b6b;
+  --pin-warm-silver: #868e9c;
+  --pin-border-disabled: #e6e8ea;
+  --pin-hover-gray: #cccccc;
+  --pin-sand: #f5f7fa;
+  --pin-warm-light: #e6ecf4;
+  --pin-fog: #f5f7fa;
+  --pin-warm-wash: #ffffff;
+  --pin-dark-surface: #000000;
+  --pin-green: #0ecb81;
+  --pin-green-hover: #0a9a63;
+  --pin-focus-blue: #0070cc;
+  --pin-link-blue: #0068bd;
+}
+
+/* ============================================================
+   BINANCE — yellow accent, data-grid precision, pill CTAs
+   ============================================================ */
+html[data-theme="binance"] {
+  --color-bg: #ffffff;
+  --color-bg-canvas: #f5f5f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f5f5;
+  --color-surface-warm: #fff8d6;
+  --color-surface-sand: #e6e8ea;
+  --color-surface-inverse: #222126;
+
+  --color-border: #e6e8ea;
+  --color-border-subtle: #eef0f2;
+  --color-border-hover: #cccccc;
+  --color-border-strong: #1e2026;
+
+  --color-text: #1e2026;
+  --color-text-strong: #000000;
+  --color-text-secondary: #32313a;
+  --color-text-muted: #848e9c;
+  --color-text-inverse: #ffffff;
+  --color-text-link: #d0980b;
+
+  --color-primary: #f0b90b;
+  --color-primary-hover: #1eaedb;
+  --color-primary-text: #1e2026;
+
+  --color-secondary: #f5f5f5;
+  --color-secondary-hover: #ececec;
+
+  --color-focus: #f0b90b;
+
+  --color-asphalt: #222126;
+  --color-concrete: #ffffff;
+  --color-rust: #f5f5f5;
+  --color-acid: #f0b90b;
+  --color-magenta: #f6465d;
+  --color-cyan: #1eaedb;
+  --color-orange: #d53b00;
+
+  --color-state-running: #0ecb81;
+  --color-state-checking: #f0b90b;
+  --color-state-paused: #f0b90b;
+  --color-state-complete: #0ecb81;
+  --color-state-error: #f6465d;
+
+  --font-heading: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --heading-casing: none;
+  --heading-tracking: -0.01em;
+  --heading-leading: 1.1;
+  --heading-weight: 700;
+  --btn-casing: none;
+  --btn-tracking: 0.01em;
+  --btn-weight: 600;
+  --btn-radius: 50px;
+  --btn-padding: 12px 32px;
+  --btn-hover-transform: none;
+  --btn-primary-bg: #f0b90b;
+  --btn-primary-text: #1e2026;
+  --btn-primary-hover-bg: #1eaedb;
+  --btn-primary-hover-text: #ffffff;
+  --btn-primary-border: transparent;
+
+  --card-radius: 12px;
+  --card-border: 1px solid #e6e8ea;
+  --card-shadow: rgba(32, 32, 37, 0.05) 0 3px 5px 0;
+
+  --canvas-bg: #ffffff;
+  --canvas-dot-color: rgba(30, 32, 38, 0.06);
+
+  --topnav-bg: #ffffff;
+  --topnav-text: #1e2026;
+  --topnav-border: #e6e8ea;
+
+  --shadow-soft: rgba(32, 32, 37, 0.05) 0 3px 5px;
+  --shadow-raised: rgba(8, 8, 8, 0.08) 0 3px 10px;
+  --shadow-overlay: rgba(0, 0, 0, 0.18) 0 16px 40px;
+  --shadow-focus: 0 0 0 2px #f0b90b;
+}
+html[data-theme="binance"] body {
+  background-image: none;
+}
+html[data-theme="binance"] {
+  --pin-red: #f0b90b;
+  --pin-red-hover: #d0980b;
+  --pin-plum-black: #1e2026;
+  --pin-black: #000000;
+  --pin-white: #ffffff;
+  --pin-olive-gray: #32313a;
+  --pin-warm-silver: #848e9c;
+  --pin-border-disabled: #e6e8ea;
+  --pin-hover-gray: #cccccc;
+  --pin-sand: #f5f5f5;
+  --pin-warm-light: #fff8d6;
+  --pin-fog: #f5f5f5;
+  --pin-warm-wash: #ffffff;
+  --pin-dark-surface: #222126;
+  --pin-green: #0ecb81;
+  --pin-green-hover: #0a9a63;
+  --pin-focus-blue: #f0b90b;
+  --pin-link-blue: #d0980b;
+}
+
+/* ============================================================
+   EDITORIAL — warm paper, ink-black, oxblood italic, bilingual CJK+Latin
+   Source: A-Team/teams/technical-solution-design/deepagents-design-tokens.md
+   ============================================================ */
+html[data-theme="editorial"] {
+  /* Editorial Harness palette */
+  --ink: #1a1613;
+  --ink-soft: #3a332c;
+  --paper: #f3ecdc;
+  --paper-deep: #e8dfc8;
+  --rule-color: #c9bfa4;
+  --oxblood: #8a1c1c;
+  --oxblood-soft: #a94545;
+  --marker: #e8c454;
+  --moss: #4a5a3a;
+
+  /* Semantic tokens */
+  --color-bg: #f3ecdc;
+  --color-bg-canvas: #ede4cf;
+  --color-surface: #f8f1e2;
+  --color-surface-muted: #ede4cf;
+  --color-surface-warm: rgba(243, 236, 220, 0.7);
+  --color-surface-sand: #e8dfc8;
+  --color-surface-inverse: #1a1613;
+
+  --color-border: #c9bfa4;
+  --color-border-subtle: rgba(201, 191, 164, 0.45);
+  --color-border-hover: #b3a98e;
+  --color-border-strong: #1a1613;
+
+  --color-text: #1a1613;
+  --color-text-strong: #000000;
+  --color-text-secondary: #3a332c;
+  --color-text-muted: #6b6256;
+  --color-text-inverse: #f3ecdc;
+  --color-text-link: #8a1c1c;
+
+  --color-primary: #8a1c1c;
+  --color-primary-hover: #a94545;
+  --color-primary-text: #f3ecdc;
+
+  --color-secondary: #e8dfc8;
+  --color-secondary-hover: #d8cdb3;
+
+  --color-focus: #8a1c1c;
+
+  --color-state-running: #8a1c1c;
+  --color-state-checking: #4a5a3a;
+  --color-state-paused: #c9892b;
+  --color-state-complete: #4a5a3a;
+  --color-state-error: #8a1c1c;
+
+  /* Legacy graffiti aliases — asphalt/concrete are used as PAGE SURFACE bg
+     across Toolbar / dialogs / chat / library panels, so they must be paper
+     (not ink), matching how Pinterest maps them to white. */
+  --color-asphalt: #f3ecdc;
+  --color-concrete: #f3ecdc;
+  --color-rust: #e8dfc8;
+  --color-acid: #8a1c1c;
+  --color-magenta: #8a1c1c;
+  --color-cyan: #4a5a3a;
+  --color-orange: #c9892b;
+
+  /* Bilingual editorial typography — Latin first so CJK falls through to Noto Serif TC */
+  --font-heading: "Fraunces", "Noto Serif TC", "Newsreader", Georgia, serif;
+  --font-body: "Newsreader", "Noto Serif TC", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --heading-casing: none;
+  --heading-tracking: -0.025em;
+  --heading-leading: 1.0;
+  --heading-weight: 400;
+
+  --btn-casing: uppercase;
+  --btn-tracking: 0.18em;
+  --btn-weight: 500;
+  --btn-radius: 0;
+  --btn-padding: 12px 24px;
+  --btn-hover-transform: none;
+  --btn-primary-bg: #8a1c1c;
+  --btn-primary-text: #f3ecdc;
+  --btn-primary-hover-bg: #a94545;
+  --btn-primary-hover-text: #f3ecdc;
+  --btn-primary-border: 1px solid #8a1c1c;
+
+  --card-radius: 0;
+  --card-border: 1px solid #c9bfa4;
+  --card-shadow: 4px 4px 0 rgba(26, 22, 19, 0.10);
+
+  --canvas-bg: #f3ecdc;
+  --canvas-dot-color: rgba(201, 191, 164, 0.55);
+
+  --topnav-bg: #f3ecdc;
+  --topnav-text: #1a1613;
+  --topnav-border: #1a1613;
+
+  /* Print-era flat offset shadows — never blur */
+  --shadow-soft: 0 0 0 1px rgba(26, 22, 19, 0.08);
+  --shadow-raised: 4px 4px 0 rgba(26, 22, 19, 0.10);
+  --shadow-overlay: 6px 6px 0 rgba(138, 28, 28, 0.18);
+  --shadow-focus: 0 0 0 2px #8a1c1c;
+}
+
+/* Pin alias remap so legacy components inherit theme colours */
+html[data-theme="editorial"] {
+  --pin-red: #8a1c1c;
+  --pin-red-hover: #a94545;
+  --pin-plum-black: #1a1613;
+  --pin-black: #000000;
+  --pin-white: #f3ecdc;
+  --pin-olive-gray: #3a332c;
+  --pin-warm-silver: #6b6256;
+  --pin-border-disabled: #c9bfa4;
+  --pin-hover-gray: #b3a98e;
+  --pin-sand: #e8dfc8;
+  --pin-warm-light: #ede4cf;
+  --pin-fog: #ede4cf;
+  --pin-warm-wash: rgba(243, 236, 220, 0.7);
+  --pin-dark-surface: #1a1613;
+  --pin-green: #4a5a3a;
+  --pin-green-hover: #3a4a2c;
+  --pin-focus-blue: #8a1c1c;
+  --pin-link-blue: #8a1c1c;
+}
+
+/* Paper grain — the signature texture; multiply blend over the cream */
+html[data-theme="editorial"] body {
+  background-image:
+    radial-gradient(rgba(40, 30, 15, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(80, 60, 30, 0.04) 1px, transparent 1px);
+  background-size: 3px 3px, 7px 7px;
+  background-position: 0 0, 1px 1px;
+  background-attachment: fixed;
+}
+
+html[data-theme="editorial"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(60, 40, 20, 0.06) 100%);
+  z-index: 1;
+}
+
+/* Editorial typography polish */
+html[data-theme="editorial"] body {
+  font-feature-settings: "ss01", "liga", "onum";
+}
+
+html[data-theme="editorial"] h1,
+html[data-theme="editorial"] h2,
+html[data-theme="editorial"] h3 {
+  font-feature-settings: "ss01", "liga", "onum";
+  font-variation-settings: "opsz" 96;
+}
+
+html[data-theme="editorial"] em,
+html[data-theme="editorial"] i {
+  color: var(--oxblood);
+  font-style: italic;
+  font-variation-settings: "opsz" 96, "SOFT" 100;
+}
+
+/* CJK never gets uppercase — open tracking instead */
+html[data-theme="editorial"] :lang(zh),
+html[data-theme="editorial"] .zh {
+  font-family: "Noto Serif TC", "Newsreader", serif;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+/* Selection — oxblood wash on cream */
+html[data-theme="editorial"] ::selection {
+  background: rgba(138, 28, 28, 0.22);
+  color: #1a1613;
+}
+
+/* Buttons get a press-era flat offset on hover */
+html[data-theme="editorial"] .btn:hover:not(:disabled),
+html[data-theme="editorial"] button.btn:hover:not(:disabled) {
+  box-shadow: 4px 4px 0 rgba(26, 22, 19, 0.18);
+}
+
+/* Scrollbar in cream tones */
+html[data-theme="editorial"] *::-webkit-scrollbar-thumb {
+  background: #c9bfa4;
+}
+html[data-theme="editorial"] *::-webkit-scrollbar-thumb:hover {
+  background: #b3a98e;
+}
+
+/* ============================================================
+   GLOBAL BEHAVIOUR DRIVEN BY THE SHAPE TOKENS
+   These rules apply regardless of theme; tokens change the outcome.
+   ============================================================ */
+
+/* Themed button primitive. Components opt-in via the .btn class; existing
+   components keep working via their own CSS but primary buttons pick up
+   the theme tokens when they use --btn-* / --color-primary variables. */
+.btn,
+button.btn {
+  font-family: var(--font-body);
+  font-weight: var(--btn-weight);
+  letter-spacing: var(--btn-tracking);
+  text-transform: var(--btn-casing);
+  border-radius: var(--btn-radius);
+  padding: var(--btn-padding);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: var(--btn-primary-border);
+  cursor: pointer;
+  transition: background 200ms var(--ease-standard),
+              color 200ms var(--ease-standard),
+              transform 200ms var(--ease-spring),
+              box-shadow 200ms var(--ease-standard);
+}
+
+.btn:hover:not(:disabled),
+button.btn:hover:not(:disabled) {
+  background: var(--btn-primary-hover-bg);
+  color: var(--btn-primary-hover-text);
+  transform: var(--btn-hover-transform);
+}
+
+.btn:active:not(:disabled),
+button.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Canvas background colour + dot pattern drive from tokens. */
+html[data-theme] .workflow-canvas,
+html[data-theme] .react-flow {
+  background: var(--canvas-bg);
+}
+
+html[data-theme] .react-flow__background {
+  background-color: var(--canvas-bg);
+}
+
+html[data-theme] .react-flow__background-pattern {
+  color: var(--canvas-dot-color);
+  fill: var(--canvas-dot-color);
+}
+
+html[data-theme] .react-flow__background path,
+html[data-theme] .react-flow__background circle {
+  stroke: var(--canvas-dot-color);
+  fill: var(--canvas-dot-color);
+}
+
+/* Topnav surface */
+html[data-theme] .topnav {
+  background: var(--topnav-bg);
+  color: var(--topnav-text);
+  border-bottom-color: var(--topnav-border);
+}
+
+/* PlayStation's topnav is black over a white page — invert link colour.
+   Exclude .topnav__palette-text: the palette pill has its own light background
+   (--pin-fog #f5f7fa), so inheriting white would make the placeholder invisible. */
+html[data-theme="playstation"] .topnav,
+html[data-theme="playstation"] .topnav a,
+html[data-theme="playstation"] .topnav .topnav__link,
+html[data-theme="playstation"] .topnav .topnav__brand-text {
+  color: #ffffff;
+}
+
+html[data-theme="spacex"] .topnav,
+html[data-theme="spacex"] .topnav a,
+html[data-theme="spacex"] .topnav .topnav__link,
+html[data-theme="spacex"] .topnav .topnav__brand-text,
+html[data-theme="spacex"] .topnav .topnav__palette-text {
+  color: #f0f0fa;
+}
+
+/* Body casing hook for SpaceX — all caps the navigation labels */
+html[data-theme="spacex"] .topnav__link span,
+html[data-theme="spacex"] .topnav__palette-text,
+html[data-theme="spacex"] .topnav__brand-text {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

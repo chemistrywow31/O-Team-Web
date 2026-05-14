@@ -7,6 +7,7 @@ import { createApp } from "./app.js";
 import { setupSocketIO } from "./socket/index.js";
 import { recoverRuns } from "./runner/recover-runs.js";
 import { DemoService } from "./services/demo-service.js";
+import { ScheduleService } from "./services/schedule-service.js";
 import { logger } from "./logger.js";
 
 function ensureDataDirs(): void {
@@ -34,6 +35,20 @@ async function main(): Promise<void> {
     } catch (err) {
       logger.warn("Demo auto-setup failed (non-fatal)", err);
     }
+
+    try {
+      await ScheduleService.start();
+    } catch (err) {
+      logger.warn("Scheduler start failed (non-fatal)", err);
+    }
+
+    const shutdown = (signal: string): void => {
+      logger.info(`Received ${signal}, stopping scheduler and exiting`);
+      ScheduleService.stop();
+      httpServer.close(() => process.exit(0));
+    };
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
+    process.on("SIGINT", () => shutdown("SIGINT"));
 
     httpServer.listen(config.port, config.bindHost, () => {
       logger.info(`Server listening on http://${config.bindHost}:${config.port}`);

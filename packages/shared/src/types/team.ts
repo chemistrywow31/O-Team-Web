@@ -39,6 +39,24 @@ export interface ClaudeAssets {
   rules: ClaudeRuleInfo[];
 }
 
+/** Kind discriminator for `.claude/` assets. */
+export type ClaudeAssetKind = "agent" | "skill" | "rule";
+
+/**
+ * Lazy-loaded full content of a single `.claude/` asset.
+ * Returned by `GET /api/v1/teams/:teamId/asset?kind=...&name=...`.
+ */
+export interface ClaudeAssetDetail {
+  kind: ClaudeAssetKind;
+  name: string;
+  /** Parsed YAML frontmatter (empty object when no frontmatter). */
+  frontmatter: Record<string, unknown>;
+  /** Markdown body — content after the closing `---`. */
+  body: string;
+  /** Path relative to `<team>/.claude/` (e.g. `agents/backend-engineer.md`). */
+  relativePath: string;
+}
+
 export interface Team {
   _id: string;
   name: string;

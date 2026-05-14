@@ -322,7 +322,7 @@ edges: []
 
     expect(nodeConfig.prompt).toBe("");
     expect(nodeConfig.autoProceed).toBe(false);
-    expect(nodeConfig.timeoutSeconds).toBe(1800);
+    expect(nodeConfig.timeoutSeconds).toBe(0);
     expect(nodeConfig.envOverrides).toEqual({});
     expect(nodeConfig.command).toBe("");
     expect(nodeConfig.workingDir).toBe("");

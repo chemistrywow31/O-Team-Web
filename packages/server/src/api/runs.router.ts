@@ -39,11 +39,23 @@ runsRouter.post(
     .isInt({ min: 0 })
     .toInt()
     .withMessage("startNodeIndex must be a non-negative integer"),
+  body("initialInput")
+    .optional()
+    .isString()
+    .isLength({ max: 20000 })
+    .withMessage("initialInput must be a string up to 20k chars"),
   validateRequest,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { workflowId, mode, taskName, resumeFromRunId, startNodeIndex } = req.body;
-      const run = await RunService.createRun(workflowId, mode || "step-by-step", taskName, resumeFromRunId, startNodeIndex);
+      const { workflowId, mode, taskName, resumeFromRunId, startNodeIndex, initialInput } = req.body;
+      const run = await RunService.createRun(
+        workflowId,
+        mode || "step-by-step",
+        taskName,
+        resumeFromRunId,
+        startNodeIndex,
+        initialInput,
+      );
       // Fire-and-forget: start the runner in background while returning 201 immediately
       void workflowRunner.start(run.runId).catch((err: unknown) => {
         logger.error("Runner start failed", { runId: run.runId, error: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined });

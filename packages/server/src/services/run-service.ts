@@ -7,6 +7,7 @@ import { WorkflowModel } from "../models/workflow.model.js";
 import { TeamModel } from "../models/team.model.js";
 import { ChainModel } from "../models/chain.model.js";
 import { setupContext, relayOutput } from "../runner/context-relay.js";
+import { isPromptNode } from "../runner/prompt-node.js";
 import { ServiceError } from "./team-service.js";
 import { config } from "../config.js";
 import { logger } from "../logger.js";
@@ -142,6 +143,7 @@ export class RunService {
     taskName?: string,
     resumeFromRunId?: string,
     startNodeIndex?: number,
+    initialInput?: string,
   ): Promise<Run> {
     // 1. Load workflow
     const workflow = await WorkflowModel.findById(workflowId).lean().exec();
@@ -218,35 +220,79 @@ export class RunService {
       }
     }
 
-    // 5c. Batch-fetch team fsPath for workingDir resolution
-    const uniqueTeamIds = [...new Set(sortedNodes.map((n) => n.teamId))];
-    const teams = await TeamModel.find({ _id: { $in: uniqueTeamIds } }).lean().exec();
+    // 5c. Batch-fetch team fsPath for workingDir resolution (team nodes only).
+    // Prompt nodes have no team backing — skip their sentinel id to avoid a
+    // spurious "not found" lookup.
+    const uniqueTeamIds = [
+      ...new Set(sortedNodes.filter((n) => !isPromptNode(n)).map((n) => n.teamId)),
+    ];
+    const teams =
+      uniqueTeamIds.length > 0
+        ? await TeamModel.find({ _id: { $in: uniqueTeamIds } }).lean().exec()
+        : [];
     const teamFsPathMap = new Map<string, string>();
     for (const team of teams) {
       teamFsPathMap.set(String(team._id), team.fsPath);
     }
 
-    // 6. Build RunNode array
-    const runNodes: Omit<RunNode, never>[] = sortedNodes.map((node) => ({
-      id: node.id,
-      teamId: node.teamId,
-      teamSlug: node.teamSlug,
-      label: node.label,
-      state: "PENDING" as const,
-      autoProceed: mode === "full-auto" ? true : node.config.autoProceed && mode !== "step-by-step",
-      command: node.config.command,
-      workingDir: teamFsPathMap.get(node.teamId) || node.config.workingDir,
-      timeoutSeconds: node.config.timeoutSeconds,
-      log: {
+    // Pre-resolve the workspaceRoot so prompt nodes can place their run-scoped
+    // working dirs under it. `workspaceRoot` is only mkdir'd later; resolving
+    // the path here is safe and idempotent.
+    const workspaceRootPlanned = path.resolve(config.dataRoot, "runs", runId, "workspace");
+
+    // 6. Build RunNode array — branch on prompt-vs-team node kind.
+    const runNodes: Omit<RunNode, never>[] = sortedNodes.map((node) => {
+      const prompt = isPromptNode(node);
+      const logPaths = {
         rawLogPath: path.join(config.dataRoot, "runs", runId, `${node.id}.raw.log`),
         cleanLogPath: path.join(config.dataRoot, "runs", runId, `${node.id}.clean.log`),
         exitCode: null,
         startedAt: null,
         finishedAt: null,
-      },
-      costUsd: 0,
-      durationMs: 0,
-    }));
+      };
+
+      if (prompt) {
+        // Prompt node: no team lookup, workingDir under the run's workspaceRoot,
+        // prompt text carried on the RunNode so the runner doesn't need to
+        // re-derive it from the workflow snapshot.
+        const workingDir = path.join(workspaceRootPlanned, node.id);
+        return {
+          id: node.id,
+          nodeType: "prompt" as const,
+          label: node.label,
+          state: "PENDING" as const,
+          autoProceed:
+            mode === "full-auto" ? true : node.config.autoProceed && mode !== "step-by-step",
+          command: node.config.command,
+          workingDir,
+          timeoutSeconds: node.config.timeoutSeconds,
+          log: logPaths,
+          costUsd: 0,
+          durationMs: 0,
+          model: node.config.model,
+          effort: node.config.effort,
+          prompt: node.config.prompt ?? "",
+        } as unknown as RunNode;
+      }
+
+      // Team node (existing path, unchanged behaviour)
+      return {
+        id: node.id,
+        nodeType: "team" as const,
+        teamId: node.teamId,
+        teamSlug: node.teamSlug,
+        label: node.label,
+        state: "PENDING" as const,
+        autoProceed:
+          mode === "full-auto" ? true : node.config.autoProceed && mode !== "step-by-step",
+        command: node.config.command,
+        workingDir: teamFsPathMap.get(node.teamId) || node.config.workingDir,
+        timeoutSeconds: node.config.timeoutSeconds,
+        log: logPaths,
+        costUsd: 0,
+        durationMs: 0,
+      } as unknown as RunNode;
+    });
 
     // Override autoProceed based on mode
     if (mode === "full-auto") {
@@ -260,8 +306,17 @@ export class RunService {
     }
 
     // 7. Workspace and run directories
-    const workspaceRoot = path.resolve(config.dataRoot, "runs", runId, "workspace");
+    const workspaceRoot = workspaceRootPlanned;
     await mkdir(workspaceRoot, { recursive: true });
+
+    // Pre-create each prompt node's per-node working dir so the runner can
+    // drop input.md / output.md without racing on mkdir. Team nodes already
+    // have a real fsPath on disk from their team folder.
+    for (const rn of runNodes) {
+      if ((rn as { nodeType?: string }).nodeType === "prompt" && rn.workingDir) {
+        await mkdir(rn.workingDir, { recursive: true });
+      }
+    }
 
     logger.info("Created run workspace", { runId, workspaceRoot });
 
@@ -270,6 +325,7 @@ export class RunService {
       runId,
       workflowId,
       taskName: resolvedTaskName,
+      initialInput: initialInput?.trim() || "",
       workflowSnapshot,
       state: "RUNNING",
       workspaceRoot,
@@ -512,11 +568,11 @@ export class RunService {
   /**
    * Delete a run and its workspace directory.
    *
-   * Only allowed for runs in terminal states (COMPLETE, ERROR, CANCELLED).
+   * Active runs (RUNNING, PAUSED) are auto-cancelled first — this kills any
+   * live PTY sessions and transitions the run to CANCELLED before deletion.
    *
    * @param runId - The run ID string
    * @throws ServiceError RUN_NOT_FOUND if run does not exist
-   * @throws ServiceError RUN_NOT_TERMINAL if run is not in a terminal state
    */
   static async deleteRun(runId: string): Promise<void> {
     const run = await RunModel.findOne({ runId }).exec();
@@ -524,13 +580,17 @@ export class RunService {
       throw new ServiceError("RUN_NOT_FOUND", "Run not found", 404);
     }
 
-    const terminalStates = ["COMPLETE", "ERROR", "CANCELLED"];
-    if (!terminalStates.includes(run.state as string)) {
-      throw new ServiceError(
-        "RUN_NOT_TERMINAL",
-        `Cannot delete run in state ${run.state} (must be COMPLETE, ERROR, or CANCELLED)`,
-        400,
-      );
+    const runState = run.state as string;
+    if (runState === "RUNNING" || runState === "PAUSED") {
+      const { workflowRunner } = await import("../runner/workflow-runner.js");
+      try {
+        await workflowRunner.cancel(runId);
+      } catch (err) {
+        logger.warn("Auto-cancel before delete failed; proceeding with delete", {
+          runId,
+          err: err instanceof Error ? err.message : String(err),
+        });
+      }
     }
 
     // Delete MongoDB document
